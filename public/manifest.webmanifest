@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Animon Arena",
+  "short_name": "Animon",
+  "description": "Anime turn-based battle arena: build a team of 5 and fight online.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070912",
+  "theme_color": "#070912",
+  "lang": "en",
+  "categories": ["games"],
+  "icons": [
+    { "src": "/icon-192.png?v={{icon-192.png}}", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png?v={{icon-512.png}}", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

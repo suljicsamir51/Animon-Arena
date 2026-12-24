@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070912"><link rel="icon" type="image/png" href="/icon-192.png?v={{icon-192.png}}"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v={{apple-touch-icon.png}}"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Animon"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="/manifest.webmanifest"><title>Animon Arena</title>
+<link rel="preload" href="/fonts/nunito-700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bangers-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v={{style.css}}">
+<div class="wrap">
+<header class="top"><img class="logo" src="/icon-192.png?v={{icon-192.png}}" alt="" width="76" height="76"><div class="brand"><h1 data-t="Animon">Animon<i class="sp a"></i><i class="sp b"></i></h1><span>Anime Battle Arena</span></div><button id="install" class="mini inst" hidden><img class="ic" src="/icons/ui/install-s.png?v={{icons/ui/install-s.png}}" alt="" width="18" height="18"> Install app</button><div id="msg">Loading...</div><a class="kofi" href="https://ko-fi.com/pandjonii" target="_blank" rel="noopener noreferrer" aria-label="Support Animon on Ko-fi" title="Support Animon on Ko-fi"><svg class="cup" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="st s1" d="M7 1.5v2.5"/><path class="st s2" d="M11 0.5v3.5"/><path class="st s3" d="M15 1.5v2.5"/><path d="M3 7.5h14.5v6.2a5.3 5.3 0 0 1-5.3 5.3H8.3A5.3 5.3 0 0 1 3 13.7z" fill="#fff"/><path d="M17.5 9h1.2a3.2 3.2 0 0 1 0 6.4h-1.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="hrt" d="M10.2 16.2c-2.3-1.5-3.6-2.7-3.6-4.1a1.9 1.9 0 0 1 3.6-.8 1.9 1.9 0 0 1 3.6.8c0 1.4-1.3 2.6-3.6 4.1z"/><rect x="4.5" y="20.5" width="11.5" height="1.8" rx=".9" fill="#fff" opacity=".85"/></svg><span class="kt">Support<i> on Ko-fi</i></span></a></header>
+<div id="notice" hidden role="alert"><span id="noticeTxt"></span><button id="noticeX" class="mini">OK</button></div>
+<section id="lobby">
+ <section class="dock">
+  <div class="dockhead"><h2>Your Team <span id="count"></span></h2><div id="badge" class="badge info">Loading...</div>
+   <div class="dockbar"><input id="tname" placeholder="Team name" maxlength="20"><button id="save" class="pri">Save team</button><button id="random" class="pri">Random team</button></div></div>
+  <div id="slots"></div>
+  <p class="hint" id="hint" hidden>Tap a character to change its ability or make it the lead. The first character leads the battle.</p>
+ </section>
+ <div class="panels">
+  <details class="card acc" id="battleBox" open><summary><span>Battle</span></summary>
+   <div class="bgrid">
+    <input id="name" class="full" placeholder="Your player name" maxlength="20">
+    <button id="search" class="pri">Find match</button><button id="bot">Play vs Bot</button>
+    <button id="create" class="full">Create room</button>
+    <div class="opts full"><label class="opt" title="For Create room: list it under Open rooms"><input type="checkbox" id="pub"><span class="ico door" aria-hidden="true"><img class="off" src="/icons/toggle/door-closed.png" alt="" width="56" height="56"><img class="on" src="/icons/toggle/door-open.png" alt="" width="56" height="56"></span><span class="tx"><b>Public</b><small id="pubTxt"></small></span><i class="sw"></i></label><label class="opt" title="For Create room and Find match: others can watch"><input type="checkbox" id="spec"><span class="ico eye" aria-hidden="true"><img class="off" src="/icons/toggle/eye-closed.png" alt="" width="56" height="56"><img class="on" src="/icons/toggle/eye-open.png" alt="" width="56" height="56"></span><span class="tx"><b>Spectators</b><small id="specTxt"></small></span><i class="sw"></i></label></div>
+    <div class="row full joinrow"><input id="code" placeholder="Room code" maxlength="5" size="7" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="join">Join room</button></div>
+    <div id="wait" class="full" hidden>
+     <div class="spin"></div><div id="waitTitle"></div>
+     <div id="roomBox" hidden><div id="roomCode"></div><div class="row"><button id="copyCode">Copy code</button><button id="copyLink">Copy invite link</button></div></div>
+     <button id="stop" class="ghost">Cancel</button>
+    </div>
+   </div>
+  </details>
+  <details class="card acc" id="savedBox" open><summary><span>Saved teams</span><em>(<span id="nsaved">0</span>)</em></summary><div id="savedList"></div></details>
+  <div class="col3">
+   <details class="card acc" id="liveBox" open><summary><span>Watch live</span><em id="liveCount"></em></summary><div id="live"></div></details>
+   <details class="card acc" id="roomsBox" open><summary><span>Open rooms</span><em id="online">connecting...</em></summary><div id="rooms"></div></details>
+   <details class="card acc" id="ioBox"><summary><span>Import / Export</span></summary><div class="row"><button id="exp" class="pri">Download .txt</button><button id="pickfile">Import .txt</button><input id="filein" type="file" accept=".txt,.json,text/plain,application/json" hidden></div><div class="row" style="margin-top:8px"><input id="io" placeholder="Paste team code or exported text"><button id="imp">Import text</button></div><small class="sub">Export includes character IDs and selected abilities. After importing, press "Save team" to use it in battles.</small></details>
+  </div>
+ </div>
+ <div class="rostersec">
+  <div class="tools"><input id="q" placeholder="Search: name, type, ability, move... or stats: atk&gt;100 spe&lt;100 total&gt;500" title="Stat filters: hp, atk, def, spa, spd, spe, total (also bst). Operators: &gt; &lt; &gt;= &lt;= =. Combine as many as you like, plus words."><select id="sort" aria-label="Sort characters"><option value="">Default order</option><option value="az">A-Z</option><option value="0">HP</option><option value="1">ATK</option><option value="3">SPATK</option><option value="2">DEF</option><option value="4">SPDEF</option><option value="5">Speed</option><option value="t">Total base</option></select><button id="dir" type="button" aria-label="Reverse sort order" disabled>↕</button><button id="stx">Statuses</button><button id="tc" class="pri">Type Chart</button></div>
+  <div id="roster" class="grid"></div>
+ </div>
+</section>
+<section id="watch" hidden>
+ <div class="bhead"><div class="turn"><b id="wTurn"></b><span id="wWho"></span></div><button id="wBack">Stop watching</button></div>
+ <div class="fieldfx" id="wFx"></div>
+ <div id="wSides"></div>
+ <div class="panel"><h2>Battle log</h2><div id="wLog"></div></div>
+</section>
+<section id="battle" hidden>
+ <div class="bhead">
+  <div class="turn"><b id="turnTxt">Turn 1</b><span id="turnWho"></span></div>
+  <div class="timer off" id="timer" role="timer" aria-label="Time left for this turn"><i id="timerBar"></i><span id="timerNum"></span></div>
+  <div class="fieldfx" id="fieldFx"></div>
+ </div>
+ <div class="bfield">
+  <div class="bleft">
+   <div class="arena" id="arena"><div class="zone" id="zoneFoe" style="grid-row:1"></div><div class="ztab" id="tabFoe" style="grid-row:1"></div><div class="zone" id="zoneMe" style="grid-row:2"></div><div class="ztab" id="tabMe" style="grid-row:2"></div><div id="foeTeam" class="tteam foeT"></div><div id="foe" style="display:contents"></div><div id="me" style="display:contents"></div><div id="meTeam" class="tteam meT"></div></div>
+   <div class="recent" id="recent" title="Tap to show the whole last turn"><div class="rh"><span><img class="ic" src="/icons/log/last-events-s.png?v={{icons/log/last-events-s.png}}" alt="" width="18" height="18"> Last events</span><span id="recentTurn"></span><button id="fullLog" class="mini">Full log</button></div><div class="rl" id="recentLines"></div></div>
+  </div>
+  <div class="bright">
+   <div class="panel"><h2>Moves <button id="bchart" class="mini">Type chart</button> <button id="bstat" class="mini">Statuses</button></h2><div id="moves"></div><p class="rulehint"><b>×2</b> / <b>×½</b>: how effective the move is against the opponent's current character. Each fighter holds one stat change at a time.</p></div>
+   <div class="panel"><h2>Switch</h2><div id="bench"></div></div>
+   <p class="actions"><button id="again" class="pri" hidden>Rematch</button><button id="back">Leave / back</button></p>
+  </div>
+ </div>
+</section>
+</div>
+<div id="mbar"><div class="tinfo"><div id="mbarTxt"></div><small id="mbarSub"></small></div><button id="mbarBtn" class="pri"></button></div>
+<div id="modal" hidden><div id="sheet"></div></div>
+<div id="toast" hidden role="status"></div>
+<script src="/info.js?v={{info.js}}"></script><script src="/search.js?v={{search.js}}"></script><script src="/titan-art.js?v={{titan-art.js}}"></script><script src="/app.js?v={{app.js}}"></script><script src="/pwa.js?v={{pwa.js}}"></script>
+<noscript>Animon needs JavaScript.</noscript>
+</html>
