@@ -242,6 +242,7 @@ button.pri{background:linear-gradient(120deg,#ff4d5e,#d3172f);color:#fff;border:
 .col3{display:grid;gap:16px}
 .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bgrid .full{grid-column:1/-1}
+.botrow{display:flex;gap:8px}.botrow button{flex:1;min-width:0}
 .bgrid input[type=text],.bgrid input:not([type]){width:100%}
 
 #wait{border:1px solid var(--hot);border-radius:12px;padding:12px;background:#4f8cff14;display:grid;gap:8px;text-align:center}
@@ -458,11 +459,16 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
   .bgrid{grid-template-columns:1.2fr 1fr 1fr}
   .bgrid .full{grid-column:auto}
   .bgrid #name{grid-column:1}
-  .bgrid #search{grid-column:2}.bgrid #bot{grid-column:3}
+  .bgrid #search{grid-column:2}.bgrid .botrow{grid-column:3}
   .bgrid .opts{grid-column:1/-1;grid-row:2}
   .bgrid #create{grid-column:1;grid-row:3}
-  .bgrid .joinrow{grid-column:2/4;grid-row:3}
+  .bgrid>.joinrow{grid-column:2/4;grid-row:3}
+  .bgrid .tsec{grid-column:1/-1;grid-row:4;grid-template-columns:1.2fr 2fr}
+  .tsec .thead{grid-column:1/-1}
   .bgrid #wait{grid-column:1/-1}
+}
+@media(min-width:1100px) and (max-width:1279px){
+  .bgrid .tsec{grid-template-columns:1fr}
 }
 @media(max-width:1099px){
   .panels{grid-template-columns:1fr 1fr}
@@ -717,4 +723,19 @@ body.fight header.top .brand span{display:none}
 #tour .deck{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
 #tour .deck figure{margin:0;text-align:center;font-size:11px;overflow-wrap:anywhere}
 #tour .deck img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px}
+/* tournament block inside the Battle card (must stay above the 1100px grid rules in specificity) */
+.tsec{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:4px;padding-top:12px;border-top:1px solid var(--edge)}
+.thead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.thead b{font:400 18px var(--display);letter-spacing:2px;color:var(--hot)}
+.thead small{color:var(--mute)}
+.joinrow>input{width:100%}
+.joinrow>button{white-space:nowrap}
+/* tournament screen */
+#tour .tcodebox{display:grid;justify-items:center;gap:10px;margin-bottom:16px;padding:14px;border:1px dashed var(--edge);border-radius:14px;background:#0004}
+#tour .tcodebox .row{width:100%}
+#tour .tcount{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px}
+#tour .tl.empty{color:var(--mute);opacity:.55}
+#tour button[data-start]{width:100%;margin-top:14px;min-height:46px;font-size:15px}
+#tour .hintline{margin:8px 0 0;text-align:center;color:var(--mute);font-size:12px}
+#tour button[data-quit]{justify-self:center;min-width:220px;background:transparent}
 body.touring #mbar{display:none}

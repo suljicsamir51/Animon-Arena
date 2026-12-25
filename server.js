@@ -2,6 +2,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServe
 const {CHART,moves,chars,INFO,TITANS,DEVILS,DEVIL_MOVES}=require('./src/data');
 const images=require('./src/images');
 const E=require('./src/engine');
+const Bot=require('./src/bot');
 const crypto=require('crypto'),zlib=require('zlib');
 const RL=require('./src/ratelimit');
 const Tour=require('./src/tournament');
@@ -20,15 +21,14 @@ function validate(t){
   return bad===undefined?null:'Unknown character on team.';
 }
 const send=(ws,o)=>ws.readyState===1&&ws.send(JSON.stringify(o));
-function bot(){
-  const ids=Object.keys(chars).sort(()=>Math.random()-0.5).slice(0,5);
-  const ws={name:'Bot',team:ids,readyState:1,send(raw){const m=JSON.parse(raw);if(m.t!=='state'||!m.need||m.result)return;
-    setTimeout(()=>{const b=ws.b;if(!b||b.over)return;const s=b.p[ws.i],a=s.team[s.active],f=b.p[1-ws.i],d=f.team[f.active];
-      if(a.hp<=0)return choose(ws,{kind:'switch',i:s.team.findIndex(c=>c.hp>0)});
-      const score=n=>{const v=moves[n];if(v.cat==='S'&&d.ability==='Anti-Magic')return 0;if(v.fx==='sand')return f.sand?0:60;return v.cat==='X'?30+rnd(30):(v.power||90)*eff(v.type,d)*(a.types.includes(v.type)?1.5:1)*(0.8+rnd(0.4));};
-      const ok=new Set(E.usable(a));   // Frostbite blocks status moves
-      const best=a.moves.map((n,i)=>({i,v:ok.has(i)?score(n):-1})).sort((p,q)=>q.v-p.v)[0];
-      choose(ws,{kind:'move',i:best.v<0?-1:best.i});},400);}};
+// Computer opponent (see src/bot.js). It gets one memory per match and only ever sees what a player sees.
+function bot(level='easy'){
+  const mem=Bot.newMemory();
+  const ws={name:'Bot',level,team:Bot.team(level),readyState:1,send(raw){const m=JSON.parse(raw);if(m.t!=='state'||m.result||!ws.b)return;
+    if(level!=='easy')Bot.observe(ws.b,ws.i,mem);
+    if(!m.need)return;
+    const b=ws.b;
+    setTimeout(async()=>{if(b!==ws.b||b.over)return;const c=await Bot.choose(b,ws.i,level,mem);if(b===ws.b&&!b.over)choose(ws,c);},400);}};
   return ws;
 }
 const rooms=new Map();let waiting=null;
@@ -176,7 +176,7 @@ function pushLobby(){
 function rematch(p){
   const o=p.opp;if(!o||p.b||p.tour)return;
   unwatch(p);
-  if(o.name==='Bot'&&!o.token){const n=bot();n.team=o.team;return start(p,n);}
+  if(o.name==='Bot'&&!o.token){const n=bot(o.level);n.team=o.team;return start(p,n);}
   if(o.opp!==p||o.b||o.readyState!==1)return send(p,{t:'info',msg:'Your opponent is no longer available.'});
   p.again=true;
   if(o.again)return start(o,p,p.lastSpec);
@@ -354,7 +354,7 @@ wss.on('connection',(sock,req)=>{
     const spec=m.t!=='join'&&m.t!=='bot'&&m.spec===true;
     if(spec&&specSlots(ws)>=MAX_SPEC)return send(ws,{t:'error',msg:`Spectator limit reached (${MAX_SPEC}/${MAX_SPEC}). Turn off "Allow spectators" or try again later.`});
     leave(ws);ws.team=m.team.map(String);ws.name=cleanName(m.name);ws.spec=spec;
-    if(m.t==='bot')start(ws,bot());
+    if(m.t==='bot')start(ws,bot(Bot.LEVELS.includes(m.level)?m.level:'easy'));
     else if(m.t==='search'){
       if(waiting&&waiting!==ws&&waiting.readyState===1){const o=waiting;waiting=null;pushLobby();start(o,ws,o.spec&&ws.spec);
         if(o.spec!==ws.spec)send(o.spec?o:ws,{t:'info',msg:'Your opponent did not allow spectators, so this match is private.'});

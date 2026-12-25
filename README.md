@@ -401,3 +401,6 @@ New rules in `engine.js`:
 - **`byhpN` moves:** power = N% of the target's **base HP stat** from `data.js` (min 40, max 125); current HP is ignored. The move button shows the real power against the current opponent.
 - **`drain25`:** heals 25% of the damage dealt. **`monster`:** power 80, or 120 in Monster form.
 
+
+## Bot
+Težine: Easy, Normal, Hard. Detalji u BOT.md. Testovi: `npm run test:bot`, simulacija: `npm run sim:bot`.

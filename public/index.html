@@ -14,12 +14,15 @@
   <details class="card acc" id="battleBox" open><summary><span>Battle</span></summary>
    <div class="bgrid">
     <input id="name" class="full" placeholder="Your player name" maxlength="20">
-    <button id="search" class="pri">Find match</button><button id="bot">Play vs Bot</button>
+    <button id="search" class="pri full">Find match</button><div class="botrow full"><button id="bot">Play vs Bot</button><select id="level" aria-label="Bot difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></div>
     <button id="create" class="full">Create room</button>
     <div class="opts full"><label class="opt" title="For Create room: list it under Open rooms"><input type="checkbox" id="pub"><span class="ico door" aria-hidden="true"><img class="off" src="/icons/toggle/door-closed.png" alt="" width="56" height="56"><img class="on" src="/icons/toggle/door-open.png" alt="" width="56" height="56"></span><span class="tx"><b>Public</b><small id="pubTxt"></small></span><i class="sw"></i></label><label class="opt" title="For Create room and Find match: others can watch"><input type="checkbox" id="spec"><span class="ico eye" aria-hidden="true"><img class="off" src="/icons/toggle/eye-closed.png" alt="" width="56" height="56"><img class="on" src="/icons/toggle/eye-open.png" alt="" width="56" height="56"></span><span class="tx"><b>Spectators</b><small id="specTxt"></small></span><i class="sw"></i></label></div>
     <div class="row full joinrow"><input id="code" placeholder="Room code" maxlength="5" size="7" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="join">Join room</button></div>
-    <button id="tcreate" class="full">Create tournament (3–8 players)</button>
-    <div class="row full joinrow"><input id="tcode" placeholder="Tournament code" maxlength="5" size="7" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="tjoin">Join tournament</button></div>
+    <div class="tsec full">
+     <div class="thead"><b>Tournament</b><small>3–8 players, everyone plays everyone</small></div>
+     <button id="tcreate">Create tournament</button>
+     <div class="row joinrow"><input id="tcode" placeholder="Tournament code" maxlength="5" size="7" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="tjoin">Join tournament</button></div>
+    </div>
     <div id="wait" class="full" hidden>
      <div class="spin"></div><div id="waitTitle"></div>
      <div id="roomBox" hidden><div id="roomCode"></div><div class="row"><button id="copyCode">Copy code</button><button id="copyLink">Copy invite link</button></div></div>

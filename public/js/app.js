@@ -557,8 +557,10 @@ const go=t=>{
   if(!isSaved())return say('⚠ Save your team first (button "Save team").');
   if(status.mode!=='idle')return say('You are already searching or in a room. Cancel first.');
   if(t==='join'&&$('code').value.trim().length<4)return say('⚠ Enter the room code first.');
-  out({t,team,name:myName(),code:$('code').value,pub:$('pub').checked,spec:$('spec').checked&&!$('spec').disabled});
+  out({t,team,name:myName(),code:$('code').value,level:$('level').value,pub:$('pub').checked,spec:$('spec').checked&&!$('spec').disabled});
 };
+$('level').value=['easy','normal','hard'].includes(lsGet('animon_level'))?lsGet('animon_level'):'normal';
+$('level').onchange=()=>lsSet('animon_level',$('level').value);
 for(const t of['search','create','join','bot'])$(t).onclick=()=>go(t);
 let qT=null;
 $('q').oninput=()=>{clearTimeout(qT);qT=setTimeout(()=>D&&roster(),120);};   // no full re-render on every keystroke
@@ -604,7 +606,12 @@ function showTour(){
   };
   const table=()=>`<div class="scroll"><table><tr><th>#</th><th>Player</th><th>Wins</th><th>Losses</th><th>Turns</th><th>HP</th></tr>${s.table.map((r,i)=>`<tr><td>${i+1}</td><td>${nm(r.id)}</td><td>${r.wins}</td><td>${r.losses}</td><td>${r.turns}</td><td>${r.hp}</td></tr>`).join('')}</table></div>`;
   let h;
-  if(!s.started)h=card('Tournament lobby',`<div class="tcode">${s.code}</div><div class="row"><button data-copy="code">Copy code</button><button data-copy="link">Copy invite link</button></div><p>${s.players.length} of ${s.max} players. Your team is locked.</p>${roster()}<p>${admin?`<button class="pri" data-start ${s.players.length<s.min?'disabled':''}>Start tournament</button>`:'Waiting for the admin to start.'}</p>`);
+  if(!s.started){
+    const free=Array.from({length:s.max-s.players.length},()=>'<div class="tl empty"><span>Open slot</span></div>').join(''),need=s.min-s.players.length;
+    h=card('Tournament lobby',`<div class="tcodebox"><small>Tournament code</small><div class="tcode">${s.code}</div><div class="row"><button data-copy="code">Copy code</button><button data-copy="link">Copy invite link</button></div></div>`
+      +`<p class="tcount"><b>Players ${s.players.length}/${s.max}</b><small>Your team is locked.</small></p>${roster()}${free}`
+      +(admin?`<button class="pri" data-start ${need>0?'disabled':''}>Start tournament</button>${need>0?`<p class="hintline">Waiting for ${need} more player${need===1?'':'s'}.</p>`:''}`:'<p class="hintline">Waiting for the admin to start.</p>'));
+  }
   else if(s.over){
     h=s.table.slice(0,2).map((r,i)=>card(`${i?'2nd':'1st'} place: ${esc(P(r.id).name)}`,`<div class="deck" data-deck="${r.id}"></div>`)).join('')+card('Final table',table());
   }else{
