@@ -641,7 +641,7 @@ naruto|Naruto|Wind/Beast|113,99,84,100,85,90|Hollow Rebirth|Rasengan;Shadow Clon
 sasuke|Sasuke|Lightning/Fire|59,100,70,96,75,115|Hawk Vision|Chidori;Fireball Jutsu;Kagutsuchi Blaze;Sharingan Gaze
 luffy|Luffy|Martial|99,102,85,60,80,95|Iron Body|Gum Pistol;Gatling;Gear Second;Haki Slam
 zoro|Zoro|Weapon|95,125,100,50,75,80|Bloodlust|Santoryu;Flying Slash;Asura;Armament Stance
-ichigo|Ichigo|Spirit/Weapon|85,110,75,105,75,100|Rising Spirit|Getsuga Tensho;Zangetsu;Flash Step;Bankai Release
+ichigo|Ichigo|Spirit/Weapon|85,110,75,105,75,100|Hollow Mode|Getsuga Tensho;Zangetsu;Flash Step;Bankai Release
 tanjiro|Tanjiro|Water/Fire|77,89,90,70,85,95|Style Mastery|Hinokami Blaze Slash;Water Surface;Sun Dance;Total Concentration Breathing
 saitama|Saitama|Martial/Neutral|102,92,93,135,93,100|Hero Hide|Serious Series Punch;Bored Jab;Serious Side Steps;Bargain Sale Day
 gray|Gray Fullbuster|Ice/Demon|92,55,90,128,95,105|Ice Devil Slayer Magic,Holy Vessel,Guardian Oath|Ice-Make: Cold Excalibur;Ice-Make: Floor;Ice-Make: Knuckle;Ice-Make: Wall
@@ -903,6 +903,7 @@ Object.assign(INFO,{
  'Chop-Chop Immunity':'Attacks with 100+ power deal 50% less damage',
  "Clown's Fortune":'When a foe attack misses: SPE +3 stages (replaces any other stat change)',
  'Flashy Showman':'The first move after entering deals +30% damage',
+ 'Hollow Mode':'First time HP drops below 50%: Hollow Mode until the battle ends (ATK and SPA x1.5)',
  'Monster Point':'First time HP drops below 50%: becomes Monster Chopper until the battle ends (ATK x2.5, same as +3 stages)',
  "Doctor's Orders":'Healing moves restore 75% of max HP instead of 50%',
  'Snow Reindeer':'Immune to Freeze and Frostbite',

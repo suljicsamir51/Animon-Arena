@@ -24,6 +24,7 @@ function stat(c,k,skip){
   if((k==='spa'||k==='spe')&&c.form==='kurama')v*=1.5;
   if((k==='spd'||k==='spe')&&c.form==='shukaku')v*=1.5;
   if(k==='atk'&&c.form==='monster')v*=2.5;   // Monster Point: same as +3 stages, but a form: it survives switching and other stat changes
+  if((k==='atk'||k==='spa')&&c.form==='hollow')v*=1.5;
   return v;
 }
 const eff=(type,def)=>def.types.reduce((m,d)=>{const[s,w]=CHART[type];return m*(s.split(' ').includes(d)?2:w.split(' ').includes(d)?0.5:1)},1);
@@ -62,6 +63,7 @@ function hurt(c,n,log){if(c.hp<=0)return;n=Number.isFinite(n)?n:1;c.hp=Math.max(
   }
   if(c.hp<c.max/2){   // one-time triggers, checked after every loss of HP
     if(has(c,'Monster Point')&&!c.form){c.form='monster';log(`${c.name} activates Monster Point and becomes Monster Chopper! ATK x2.5 until the battle ends.`);}
+    if(has(c,'Hollow Mode')&&!c.form){c.form='hollow';log(`${c.name} enters Hollow Mode! ATK and SPA x1.5 until the battle ends.`);}
     if(has(c,'Nine-Tails Chakra')&&!c.form){c.form='kurama';log(`${c.name} enters Kurama Mode! SPE and SPA x1.5.`);}
     if(has(c,'One-Tail Chakra')&&!c.form){c.form='shukaku';log(`${c.name} enters Shukaku Mode! SPE and SPD x1.5.`);}
     if(c.sub==='Master of the Sea'&&!c.mastered){c.mastered=true;log(`${c.name}: Master of the Sea awakens!`);setStage(c,'def',1,log);}

@@ -21,7 +21,7 @@ const IMG={};
 function blank(id){const c=D.chars[id],t=c.name.split(' ').map(w=>w[0]).join('').slice(0,2);
   return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="76" height="104"><rect width="76" height="104" fill="${TC[c.types[0]]}"/><text x="38" y="63" font-size="30" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${ink(TC[c.types[0]])}">${t}</text></svg>`);}
 
-const FORM={ultra:['#dbeafe','#64748b','ULTRA INSTINCT'],kurama:['#fbbf24','#c2410c','KURAMA MODE'],shukaku:['#fde68a','#92400e','SHUKAKU MODE']};
+const FORM={hollow:['#f8fafc','#7f1d1d','HOLLOW MODE'],ultra:['#dbeafe','#64748b','ULTRA INSTINCT'],kurama:['#fbbf24','#c2410c','KURAMA MODE'],shukaku:['#fde68a','#92400e','SHUKAKU MODE']};
 const formArt=f=>FORM[f]?'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 408"><rect width="300" height="408" fill="${FORM[f][1]}"/><path d="M150 20L190 120L270 80L235 190L290 260L220 270L240 380L150 320L60 380L80 270L10 260L65 190L30 80L110 120Z" fill="${FORM[f][0]}"/><text x="150" y="232" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="25" fill="#111">${FORM[f][2]}</text></svg>`):'';
 const imgUrl=(id,form)=>(form&&(IMG[id+'_'+form]||(form==='titan'?titanArt(id):form==='devil'?devilArt(id):formArt(form))))||IMG[id]||'';
 function face(id,form){const i=document.createElement('img');i.dataset.id=id;if(form)i.dataset.form=form;i.alt=D.chars[id].name;i.loading='lazy';i.referrerPolicy='no-referrer';
@@ -234,15 +234,16 @@ const efBadge=(m,foe,atk)=>{
   return `<span class="ef ${e>=4?'x4':e>1?'x2':e<=.25?'q':'h'}" title="${e>1?'Super effective':'Not very effective'} against ${esc(foe.name)}">${EFL[e]}</span>`;
 };
 const chipsHtml=c=>
-  (c.form==='ultra'?'<span class="chip up">Ultra Instinct · DMG ×2</span>':'')+
-  (c.form==='shukaku'?'<span class="chip up">Shukaku Mode · SPE/SPD ×1.5</span>':'')+
-  (c.form==='kurama'?'<span class="chip up">Kurama Mode · SPE/SPA ×1.5</span>':'')+
+  (c.form==='ultra'?`<span class="chip up">${icLog('ultra-instinct',16)} Ultra Instinct · DMG ×2</span>`:'')+
+  (c.form==='shukaku'?`<span class="chip up">${icLog('shukaku-mode',16)} Shukaku Mode · SPE/SPD ×1.5</span>`:'')+
+  (c.form==='kurama'?`<span class="chip up">${icLog('kurama-mode',16)} Kurama Mode · SPE/SPA ×1.5</span>`:'')+
   (c.tired?'<span class="chip bad">Exhausted</span>':'')+
   (c.voided>0?`<span class="chip bad">Unlimited Void (${c.voided})</span>`:'')+
   (c.bored>0?`<span class="chip up">Boredom ${c.bored}/3</span>`:'')+
+  (c.form==='hollow'?`<span class="chip bad">${icLog('hollow-mask',16)} Hollow Mode · ATK/SPA ×1.5</span>`:'')+
   (c.form==='monster'?`<span class="chip bad">${icLog('monster-point',16)} Monster Point · ATK ×2.5</span>`:'')+
   (c.form==='titan'&&D.titans&&D.titans[c.ability]?`<span class="chip bad">${ic('titan-form')} ${esc(c.ability)} · ${SN[D.titans[c.ability]]} MAX</span>`:'')+
-  (c.form==='devil'&&D.devils&&D.devils[c.ability]?`<span class="chip bad">${ic('titan-form')} Devil Form · ${SN[D.devils[c.ability]]} MAX</span>`:'')+
+  (c.form==='devil'&&D.devils&&D.devils[c.ability]?`<span class="chip bad">${icLog('devil-form',16)} Devil Form · ${SN[D.devils[c.ability]]} MAX</span>`:'')+
   (c.ability==='Celestial Queen'&&c.stacks>0?`<span class="chip up">${icLog('stat-stages',16)} Celestial Stack ×${c.stacks} (+${c.stacks*10}%)</span>`:'')+
   (c.status?`<span class="chip bad">${siIcon(c.status)} ${STN[c.status]}</span>`:'')+
   (c.mod?`<span class="chip ${c.mod.stage>0?'up':'bad'}">${c.mod.stage>0?icLog('stat-stages',16):'▼'} ${SN[c.mod.stat]} ${c.mod.stage>0?'+':''}${c.mod.stage}</span>`:'')+
@@ -343,7 +344,8 @@ function startTimer(ms,tot){
 /* ---- battle log: kept per turn, rendered with icons; last 3 lines under the fighters ---- */
 let logGroups=[],lastSig='',logOpen=false;
 const RULES=[   // [pattern, CSS class, icon in /icons/log/]
-  [/Monster Point/,'crit','monster-point'],[/Fish-Man Instinct|Master of the Sea/,'field','sea-instinct'],[/King Engine|frightened/,'stat','king-engine'],[/hurt by recoil/,'dmgn','recoil'],
+  [/Monster Point/,'crit','monster-point'],[/Hollow Mode/,'crit','hollow-mask'],
+  [/Kurama Mode/,'crit','kurama-mode'],[/Shukaku Mode/,'crit','shukaku-mode'],[/enters Ultra Instinct/,'crit','ultra-instinct'],[/Devil Form/,'crit','devil-form'],[/Fish-Man Instinct|Master of the Sea/,'field','sea-instinct'],[/King Engine|frightened/,'stat','king-engine'],[/hurt by recoil/,'dmgn','recoil'],
   [/^Super effective!/,'sup','super-effective'],[/^Not very effective/,'res','not-very-effective'],[/^Critical hit/,'crit','critical'],
   [/fainted!$|claimed by the Death Mark/,'ko','faint'],
   [/^Missed!|^No effect|^No target|failed/,'miss','miss'],

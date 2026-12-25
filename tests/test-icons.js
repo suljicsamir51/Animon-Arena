@@ -6,7 +6,7 @@ const t=runner('Icon test');
 const dir=n=>path.join(__dirname,'..','public','icons',n);
 const EXPECT={
   status:['burn','poison','freeze','paralysis','sleep','bleed','seal','confusion','frostbite','blind','fear','intimidated','trapped','death-mark','shield','titan-form','flinch'],
-  log:['move','damage','super-effective','not-very-effective','critical','faint','miss','multi-hit','heal','status-afflicted','stat-change','field','switch','match-end','monster-point','sea-instinct','king-engine','recoil','stat-stages','accuracy-evasion','last-events'],
+  log:['move','damage','super-effective','not-very-effective','critical','faint','miss','multi-hit','heal','status-afflicted','stat-change','field','switch','match-end','monster-point','hollow-mask','kurama-mode','shukaku-mode','ultra-instinct','devil-form','sea-instinct','king-engine','recoil','stat-stages','accuracy-evasion','last-events'],
   field:['light-domain','dark-domain','time-cage','sky-current','arena','sandstorm'],
   move:['physical','special','status'],
   ui:['install','lead']};
