@@ -73,6 +73,7 @@ function ui(){
   const can=sv&&conn&&!busy;
   for(const id of['search','bot','create'])$(id).disabled=!can;
   $('join').disabled=!can||$('code').value.trim().length<4;
+  $('tcreate').disabled=!can;$('tjoin').disabled=!can||$('tcode').value.trim().length<4;
   const full=!!lob.specFull,cb=$('spec');cb.disabled=full||busy;if(full&&!busy)cb.checked=false;
   $('pub').disabled=busy;
   $('pubTxt').textContent=$('pub').checked?'Listed in Open rooms':'Join by code only';
@@ -420,7 +421,7 @@ function render(s){
   $('turnTxt').textContent=s.result?'Match over':`Turn ${s.turn}`;
   const who=$('turnWho');who.textContent=s.result||(s.need?'Your move':'Waiting for opponent...');who.className=s.need&&!s.result?'mine':'';
   startTimer(s.result?0:s.ms,s.tot);
-  $('again').hidden=!s.result;if(s.result)beep(s.result==='Victory!'?880:180,.6,'triangle');
+  $('again').hidden=!s.result||!!TR;$('back').textContent=TR?(s.result?'Back to tournament':'Leave tournament'):'Leave / back';if(s.result)beep(s.result==='Victory!'?880:180,.6,'triangle');
   addLog(s.log);renderRecent();
   battleOver=!!s.result;
   s.result?ssDel('inMatch'):ssSet('inMatch','1');
@@ -431,7 +432,7 @@ function lock(){document.querySelectorAll('#moves button,#bench button').forEach
 let watchId=null,wRows=[];
 function watchView(on){
   document.body.classList.toggle('watching',on);$('watch').hidden=!on;
-  if(on){$('battle').hidden=true;$('lobby').hidden=true;document.body.classList.remove('fight');}
+  if(on){$('tour').hidden=true;document.body.classList.remove('touring');$('battle').hidden=true;$('lobby').hidden=true;document.body.classList.remove('fight');}
 }
 function wDraw(m){
   $('wSides').replaceChildren(...m.p.map(s=>{
@@ -453,11 +454,11 @@ function wState(m){
   $('wWho').textContent=m.result||'Spectating';
   if(m.full)say('You are watching a live match.');
 }
-function stopWatch(){watchId=null;watchView(false);show(false);ui();}
+function stopWatch(){watchId=null;watchView(false);if(TR)showTour();else show(false);ui();}
 $('wBack').onclick=()=>{out({t:'unwatch'});stopWatch();};
 
 function show(fight){
-  watchId=null;watchView(false);
+  watchId=null;watchView(false);$('tour').hidden=true;document.body.classList.remove('touring');
   document.body.classList.toggle('fight',fight);$('battle').hidden=!fight;$('lobby').hidden=fight;
   if(!fight){clearInterval(tmr);$('toast').hidden=true;}
 }
@@ -511,10 +512,11 @@ sock.onmessage=e=>{
   else if(m.t==='gone'){
     // the server does not know this session: it restarted (deploy, or the free plan woke up) or the 60 s reconnect window ran out
     let wasIn=!$('battle').hidden;wasIn=wasIn||ssGet('inMatch')==='1';ssDel('inMatch');
-    ssSet('token',token=fresh);show(false);setStatus({mode:'idle'});
+    ssSet('token',token=fresh);TR=null;show(false);setStatus({mode:'idle'});
     if(wasIn)showNotice(restarted?'The server was restarted, so your match was lost. Start a new match.':'Your match ended while you were disconnected. Start a new match.');
     say(isSaved()?'Team ready. Pick a battle mode!':'Build a team of 5 characters and save it.');}
   else if(m.t==='status')setStatus(m);
+  else if(m.t==='tour')tourState(m);
   else if(m.t==='spec')wState(m);
   else if(m.t==='specAnim'){if(m.id===watchId)wDraw(m);}
   else if(m.t==='specEnd'){stopWatch();say(m.msg);}
@@ -564,8 +566,64 @@ $('sort').onchange=()=>{sortRev=false;D&&roster();};
 $('dir').onclick=()=>{if($('sort').value){sortRev=!sortRev;D&&roster();}};
 $('stop').onclick=()=>{out({t:'leave'});setStatus({mode:'idle'});say('Cancelled.');};
 $('back').onclick=()=>{
-  if($('again').hidden&&!confirm('Leave the match? You will forfeit.'))return;
-  out({t:'leave'});ssDel('inMatch');setStatus({mode:'idle'});show(false);say(isSaved()?'Team ready. Pick a battle mode!':'Build a team of 5 characters and save it.');
+  if(TR&&battleOver)return showTour();
+  if(!battleOver&&!confirm(TR?'Leave the tournament? You lose all your remaining matches.':'Leave the match? You will forfeit.'))return;
+  ssDel('inMatch');if(TR)return tourQuit();
+  out({t:'leave'});setStatus({mode:'idle'});show(false);say(isSaved()?'Team ready. Pick a battle mode!':'Build a team of 5 characters and save it.');
+};
+/* ---------- tournament: the server decides everything, this only draws its state ---------- */
+let TR=null,tInvite=(new URLSearchParams(location.search).get('turnir')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+if(tInvite){$('tcode').value=tInvite;try{history.replaceState(null,'',location.pathname);}catch{}}
+const uid=lsGet('animonUid')||Math.random().toString(36).slice(2)+Date.now().toString(36);lsSet('animonUid',uid);
+const tourQuit=()=>{out({t:'tour',a:'leave'});TR=null;show(false);ui();};
+function goTour(a){
+  if(!isSaved())return say('⚠ Save your team first (button "Save team").');
+  if(status.mode!=='idle')return say('You are already searching or in a room. Cancel first.');
+  if(!out({t:'tour',a,team,uid,name:myName(),code:$('tcode').value}))say('Not connected yet - please wait a moment.');
+}
+$('tcreate').onclick=()=>goTour('create');$('tjoin').onclick=()=>goTour('join');
+$('tcode').oninput=()=>{const c=$('tcode');c.value=c.value.toUpperCase().replace(/[^A-Z0-9]/g,'');ui();};
+function tourState(m){
+  const had=TR;TR=m.s;if(m.msg)showNotice(m.msg);
+  if(!TR){if(had){show(false);ssDel('inMatch');ui();}return;}
+  const inB=!$('battle').hidden;
+  if(!$('watch').hidden)return;
+  if(inB&&TR.busy)return;
+  if(inB&&battleOver){if(TR.over)setTimeout(()=>{if(TR&&TR.over&&!$('battle').hidden)showTour();},4000);return;}
+  showTour();
+}
+function showTour(){
+  const s=TR;if(!s)return;
+  closeModal();show(false);$('lobby').hidden=true;$('tour').hidden=false;document.body.classList.add('touring');
+  const P=id=>s.players.find(p=>p.id===id),nm=id=>esc(P(id).name)+(id===s.you?' (you)':''),admin=s.admin===s.you;
+  const card=(title,html)=>`<div class="card"><h2>${title}</h2>${html}</div>`;
+  const roster=()=>s.players.map(p=>`<div class="tl${p.id===s.you?' me':''}"><span>${nm(p.id)} <small>${p.id===s.admin?'admin':''}${p.out?' removed':p.online?'':' disconnected'}</small></span>${admin&&!s.over&&!p.out&&p.id!==s.you?`<button class="mini" data-kick="${p.id}">Kick</button>`:''}</div>`).join('');
+  const match=x=>{
+    const res=!x.done?(x.live?'playing now':'waiting'):x.void?'not played':x.winner===null?'draw':`${esc(P(x.winner).name)} won ${x.forfeit?'by forfeit':'in '+x.turns+' turns'}`;
+    return `<div class="tl${x.p.includes(s.you)?' me':''}"><span>${nm(x.p[0])} vs ${nm(x.p[1])}<br><small>${res}</small></span>${x.live&&!x.p.includes(s.you)?`<button class="mini" data-watch="${x.live}">Watch</button>`:''}</div>`;
+  };
+  const table=()=>`<div class="scroll"><table><tr><th>#</th><th>Player</th><th>Wins</th><th>Losses</th><th>Turns</th><th>HP</th></tr>${s.table.map((r,i)=>`<tr><td>${i+1}</td><td>${nm(r.id)}</td><td>${r.wins}</td><td>${r.losses}</td><td>${r.turns}</td><td>${r.hp}</td></tr>`).join('')}</table></div>`;
+  let h;
+  if(!s.started)h=card('Tournament lobby',`<div class="tcode">${s.code}</div><div class="row"><button data-copy="code">Copy code</button><button data-copy="link">Copy invite link</button></div><p>${s.players.length} of ${s.max} players. Your team is locked.</p>${roster()}<p>${admin?`<button class="pri" data-start ${s.players.length<s.min?'disabled':''}>Start tournament</button>`:'Waiting for the admin to start.'}</p>`);
+  else if(s.over){
+    h=s.table.slice(0,2).map((r,i)=>card(`${i?'2nd':'1st'} place: ${esc(P(r.id).name)}`,`<div class="deck" data-deck="${r.id}"></div>`)).join('')+card('Final table',table());
+  }else{
+    const next=s.matches.find(x=>!x.done&&x.p.includes(s.you));
+    h=card(`Round ${s.round} of ${s.rounds}`,next?`<p>${next.r===s.round?'Your match':'Your next match (round '+next.r+')'}: against <b>${esc(P(next.p.find(i=>i!==s.you)).name)}</b></p>${next.r!==s.round&&!s.matches.some(x=>x.r===s.round&&x.p.includes(s.you))?'<small>You sit out this round.</small>':''}`:'<p>You have no matches left.</p>')
+      +card('Table',table())
+      +card('Schedule',Array.from({length:s.rounds},(_,i)=>`<p><b>Round ${i+1}</b></p>${s.matches.filter(x=>x.r===i+1).map(match).join('')}`).join(''))
+      +card('Players',roster());
+  }
+  const el=$('tour');el.innerHTML=h+`<button data-quit>${s.over?'Back to menu':'Leave tournament'}</button>`;
+  el.querySelectorAll('[data-deck]').forEach(d=>d.replaceChildren(...P(+d.dataset.deck).team.map(e=>{const f=E('figure');f.append(face(tid(e)),E('figcaption',null,esc(D.chars[tid(e)].name)));return f;})));
+}
+$('tour').onclick=e=>{
+  const b=e.target.closest('button');if(!b||!TR)return;const d=b.dataset;
+  if('start'in d)out({t:'tour',a:'start'});
+  else if(d.kick){if(confirm('Remove this player from the tournament?'))out({t:'tour',a:'kick',id:+d.kick});}
+  else if(d.watch){if(out({t:'watch',id:d.watch}))watchId=d.watch;}
+  else if(d.copy)copy(d.copy==='code'?TR.code:location.origin+location.pathname+'?turnir='+TR.code,'Copied.');
+  else if('quit'in d){if(TR.over||confirm('Leave the tournament?'+(TR.started?' You lose all your remaining matches.':'')))tourQuit();}
 };
 $('save').onclick=()=>{
   const p=problems();if(p)return say('⚠ '+p);

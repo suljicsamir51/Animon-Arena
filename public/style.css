@@ -700,3 +700,21 @@ body.fight header.top .brand span{display:none}
 .sd-grain::after{content:"";position:absolute;width:4px;height:3px;border-radius:2px;background:#ffe3a3}
 @keyframes sdmove{from{transform:translateX(-100%)}to{transform:translateX(170%)}}
 .ztab .sand{background:#92651f}
+
+/* ---------- tournament ---------- */
+#tour{display:grid;gap:12px;max-width:720px;margin:0 auto}
+#tour[hidden]{display:none}
+#tour h2{margin:0 0 10px;font:400 22px var(--display);letter-spacing:2px;color:var(--hot)}
+#tour .tcode{font:400 40px var(--display);letter-spacing:8px;text-align:center}
+#tour .tl{display:flex;align-items:center;gap:8px;min-height:40px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#tour .tl>span{flex:1;min-width:0}
+#tour .tl.me{color:var(--hot)}
+#tour small{color:var(--mute)}
+#tour .scroll{overflow-x:auto}
+#tour table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#tour td,#tour th{padding:6px;border-top:1px solid var(--line);text-align:right}
+#tour td:nth-child(2),#tour th:nth-child(2){text-align:left}
+#tour .deck{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+#tour .deck figure{margin:0;text-align:center;font-size:11px;overflow-wrap:anywhere}
+#tour .deck img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px}
+body.touring #mbar{display:none}

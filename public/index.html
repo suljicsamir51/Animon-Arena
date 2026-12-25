@@ -18,6 +18,8 @@
     <button id="create" class="full">Create room</button>
     <div class="opts full"><label class="opt" title="For Create room: list it under Open rooms"><input type="checkbox" id="pub"><span class="ico door" aria-hidden="true"><img class="off" src="/icons/toggle/door-closed.png" alt="" width="56" height="56"><img class="on" src="/icons/toggle/door-open.png" alt="" width="56" height="56"></span><span class="tx"><b>Public</b><small id="pubTxt"></small></span><i class="sw"></i></label><label class="opt" title="For Create room and Find match: others can watch"><input type="checkbox" id="spec"><span class="ico eye" aria-hidden="true"><img class="off" src="/icons/toggle/eye-closed.png" alt="" width="56" height="56"><img class="on" src="/icons/toggle/eye-open.png" alt="" width="56" height="56"></span><span class="tx"><b>Spectators</b><small id="specTxt"></small></span><i class="sw"></i></label></div>
     <div class="row full joinrow"><input id="code" placeholder="Room code" maxlength="5" size="7" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="join">Join room</button></div>
+    <button id="tcreate" class="full">Create tournament (3–8 players)</button>
+    <div class="row full joinrow"><input id="tcode" placeholder="Tournament code" maxlength="5" size="7" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="tjoin">Join tournament</button></div>
     <div id="wait" class="full" hidden>
      <div class="spin"></div><div id="waitTitle"></div>
      <div id="roomBox" hidden><div id="roomCode"></div><div class="row"><button id="copyCode">Copy code</button><button id="copyLink">Copy invite link</button></div></div>
@@ -37,6 +39,7 @@
   <div id="roster" class="grid"></div>
  </div>
 </section>
+<section id="tour" hidden></section>
 <section id="watch" hidden>
  <div class="bhead"><div class="turn"><b id="wTurn"></b><span id="wWho"></span></div><button id="wBack">Stop watching</button></div>
  <div class="fieldfx" id="wFx"></div>
