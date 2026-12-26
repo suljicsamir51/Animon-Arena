@@ -256,6 +256,7 @@ for(const m of Object.values(moves)){
   else if(fx==='exhaust'){const {a,d}=pair(m);useOnce(a,d);t.eq(a.tired,true,`${w}: user is exhausted`);}
   else if(fx==='mana'){const {a,d}=pair(m);a.hp=10;useOnce(a,d);t.ok(a.hp>10,`${w}: heals`);}
   else if(fx==='sale'){const {a,d}=pair(m);a.hp=10;useOnce(a,d);t.ok(a.hp>10&&a.bored===1,`${w}: heals and gains Boredom`);}
+  else if(['snap','zero','heal25','flinch30','rampage','devour'].includes(fx)){}   // covered in test-tbhx.js
   else t.ok(false,`${w}: effect "${fx}" has no behaviour test in test-moves.js - add one`);
 
   // ======== 3. the description shown in the game names the real numbers ========

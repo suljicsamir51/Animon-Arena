@@ -149,6 +149,12 @@ function useless(v,k){
   q=fx.match(/^(atk|def|spa|spd|spe|accu)-(\d)$/);
   if(q){if(mir)return true;if(q[1]==='accu')return d.ac<=-2;
     return !!(d.mod&&d.mod.stat===q[1]&&d.mod.stage<0)||E.has(d,'Twisted Fate')||(E.has(d,'Calm Flow')&&(q[1]==='spa'||q[1]==='spd'));}
+  if(fx==='heal25')return hp>0.8;
+  if(fx==='snap'){
+    if(hp<=0.9)return false;
+    const p=E.stat(d,'atk'),s=E.stat(d,'spa'),key=p>s?'def':'spd';
+    return !E.has(a,'Reality Snap')||p===s||!!(a.mod&&a.mod.stat===key&&a.mod.stage>=3);
+  }
   if(fx==='heal'||fx==='mana'||fx==='sale')return hp>0.65;
   if(fx==='shield')return !!a.prot;
   if(fx==='sand')return v.p[E.has(d,'Mirror Counter')?0:1].sand>0||v.p[1].team.filter(alive).length+v.hidden<2;

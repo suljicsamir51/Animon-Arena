@@ -13,7 +13,8 @@ function stat(c,k,skip){
   if(k==='atk'&&c.intim>0)v*=0.75;
   if(k==='spe'&&c.status&&has(c,'Adrenaline Rush'))v*=1.3;
   const devil=c.form==='devil'&&DEVILS[c.ability]===k;
-  const titan=(c.form==='titan'&&TITANS[c.ability]===k)||devil;   // Titan form: this stat sits at the maximum, so a stage on it no longer counts
+  const big=c.form==='big'&&(k==='atk'||k==='spa'||k==='spe');
+  const titan=(c.form==='titan'&&TITANS[c.ability]===k)||devil||big;   // Titan form: this stat sits at the maximum, so a stage on it no longer counts
   if(c.mod&&c.mod.stat===k&&!titan&&!(skip&&c.mod.stage>0)){const s=c.mod.stage;v*=s>0?(2+s)/2:2/(2-s);}
   if(k==='atk'&&c.status==='brn')v*=BURN_ATK;
   if(k==='spa'&&c.status==='seal')v*=SEAL_SPA;
@@ -61,6 +62,7 @@ function hurt(c,n,log){if(c.hp<=0)return;n=Number.isFinite(n)?n:1;c.hp=Math.max(
   if(c.hp<c.max*0.75&&TITANS[c.ability]&&!c.form){   // Titan shift: once, the first time HP is below 75%; it stays until the battle ends, even after healing or switching
     c.form='titan';log(`${c.name} transforms into the ${c.ability}! ${SN[TITANS[c.ability]]} is now at its maximum (x2.5) until the battle ends.`);
   }
+  if(c.hp<c.max*0.75&&has(c,'Soulbonding')&&!c.form){c.form='big';log(`${c.name}: Big Johnny takes over! ATK, SPA and SPE are at their maximum (x2.5).`);}
   if(c.hp<c.max/2){   // one-time triggers, checked after every loss of HP
     if(has(c,'Monster Point')&&!c.form){c.form='monster';log(`${c.name} activates Monster Point and becomes Monster Chopper! ATK x2.5 until the battle ends.`);}
     if(has(c,'Hollow Mode')&&!c.form){c.form='hollow';log(`${c.name} enters Hollow Mode! ATK and SPA x1.5 until the battle ends.`);}
@@ -102,7 +104,12 @@ const fallback=a=>{const u=usable(a);return u.length?u[0]:-1;};
 
 function instinct(c,log){if(c.hp>0&&has(c,'Ultra Instinct')&&!c.form){c.form='ultra';log(`${c.name} enters Ultra Instinct! His attacks now deal x2 damage.`);}}
 // Burn, Bleed and Seal damage is dealt only once per turn, in endTurn (not after moves).
-function attack(a,d,i,log,b,side){use(a,d,i,log,b,side);}
+// Big Johnny pays 1/8 max HP after every attack that was actually used (hit, miss or blocked).
+function attack(a,d,i,log,b,side){
+  const big=a.form==='big';a.swung=false;use(a,d,i,log,b,side);
+  if(big&&a.swung&&a.hp>0){log(`${a.name} is worn down by Big Johnny's power!`);hurt(a,a.max/8,log);}
+}
+const maxStage=(c,k,n,log)=>setStage(c,k,n-(c.mod&&c.mod.stat===k?c.mod.stage:0),log);
 function use(a,d,i,log,b,side){
   const was=a.prot;a.prot=false;   // read first: a lost turn also ends the shield streak
   if(a.tired){a.tired=false;return log(`${a.name} is exhausted and can't move!`);}
@@ -123,6 +130,7 @@ function use(a,d,i,log,b,side){
   if(i>=0)a.pp[i]--;
   const opening=a.opening;a.opening=false;   // Flashy Showman: only the first move after entering
   log(`${a.name} uses ${m.name}.`);
+  a.swung=m.cat!=='X';
   let fx=m.fx.split(' ')[0];
   if(fx==='exhaust')a.tired=true;
   if(m.cat==='X'&&d!==a)instinct(d,log);
@@ -140,6 +148,15 @@ function use(a,d,i,log,b,side){
       return m;}}
   if(fx==='sale'){a.bored=Math.min(3,a.bored+1);log(`${a.name}: Boredom ${a.bored}/3.`);return heal(a,a.max/4,log),m;}
   if(fx==='mana'){const k=a.moves.indexOf('Bakuretsu Mahou');if(k>=0)a.pp[k]=Math.min(moves['Bakuretsu Mahou'].pp,a.pp[k]+1);log(`${a.name} recovers one Explosion.`);return heal(a,a.max/4,log),m;}
+  if(fx==='heal25')return heal(a,a.max*0.25,log),m;
+  if(fx==='snap'){
+    heal(a,a.max*0.1,log);
+    if(has(a,'Reality Snap')&&d&&d!==a&&d.hp>0){
+      const p=stat(d,'atk'),s=stat(d,'spa');
+      if(Math.abs(p-s)<1e-9)log('Reality Snap failed.');else maxStage(a,p>s?'def':'spd',3,log);
+    }
+    return m;
+  }
   if(fx==='heal')return heal(a,a.max*(has(a,"Doctor's Orders")?0.75:0.5),log),m;
   // Ice-Make: Wall: heal 10% of max HP, then DEF +2 stages
   if(fx==='wall')return heal(a,a.max*0.1,log),boost(a,'def',2,log),m;
@@ -178,7 +195,7 @@ function use(a,d,i,log,b,side){
     else if(fx==='perish'){d.perish=3;log(`${d.name} is marked by Death Mark! Switch out before the third end-of-turn countdown.`);}
     else{   // a status: "psn" always, "seal50" with a 50% chance (Grasp Heart used to set the nameless status "seal50" here)
       const st=fx.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear|bln)(\d*)$/);
-      if(!st||(st[2]!==''&&!chance(+st[2]))||!inflict(d,st[1],log))log('No effect.');
+      if(!st||(st[2]!==''&&!has(a,'Jackpot Aura')&&!chance(+st[2]))||!inflict(d,st[1],log))log('No effect.');
     }
     return m;}
   // Anti-Magic (Asta): every special attack is negated completely: 0 damage and none of its side effects. Status moves and damage over time are not attacks and still work.
@@ -191,6 +208,8 @@ function use(a,d,i,log,b,side){
   if(bh)pw=Math.max(40,Math.min(125,Math.round(d.stats[0]*bh[1]/100)));
   else if(fx==='monster')pw=a.form==='monster'?120:80;
   else if(first)pw=!d.acted?+first[1]:m.power;   // firstN: power N when the user moves before the target (the target has not acted yet this turn, a foe that just switched in counts too)
+  // Zero Effort: +75 power for every positive stat stage of the target (forms and stacks do not count), at most two
+  if(fx==='zero')pw+=75*Math.min(2,Math.max(0,d.mod?d.mod.stage:0)+Math.max(0,d.ev)+Math.max(0,d.ac));
   if(fx==='serious'){pw=m.power+40*a.bored;a.bored=0;}
   if(fx==='bored'){a.bored=Math.min(3,a.bored+1);log(`${a.name}: Boredom ${a.bored}/3.`);}
   const buried=fx==='burial'&&d.trap>0;
@@ -253,11 +272,14 @@ function use(a,d,i,log,b,side){
     if(has(d,'Unbroken Soul'))log(`${d.name}'s Unbroken Soul keeps it from flinching.`);
     else{d.flinch=true;log(`${d.name} flinched!`);}
   }
+  const proc=p=>has(a,'Jackpot Aura')||chance(p);
+  if(fx==='flinch30'&&d.hp>0&&!d.acted&&!d.switched&&!has(d,'Unbroken Soul')&&proc(30)){d.flinch=true;log(`${d.name} flinched!`);}
+  if(fx==='rampage'||fx==='devour'){if(fx==='devour')heal(a,total/4,log);if(a.hp>0)maxStage(a,'def',-3,log);}
   const s=fx.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear)(\d+)/);
-  if(s&&!has(a,'Brute Impact')&&chance(+s[2]))inflict(d,s[1],log);
+  if(s&&!has(a,'Brute Impact')&&proc(+s[2]))inflict(d,s[1],log);
   if(has(a,'Prominence Burn')&&m.type==='Fire'&&d.hp>0&&!d.status&&!has(a,'Brute Impact')&&chance(30))inflict(d,'brn',log);
   const db=fx.match(/^(atk|def|spa|spd|spe)-(\d):(\d+)/);
-  if(db&&d.hp>0&&!has(a,'Brute Impact')&&chance(+db[3]))boost(d,db[1],-db[2],log,true);
+  if(db&&d.hp>0&&!has(a,'Brute Impact')&&proc(+db[3]))boost(d,db[1],-db[2],log,true);
   if(!d.hp){if(has(a,'Bloodlust'))boost(a,'atk',1,log);if(has(a,'Reclaimed Body'))heal(a,a.max/4,log);if(has(a,'Rising Spirit'))boost(a,'spe',1,log);if(has(d,'Final Curse'))indirect(a,a.max/4,log);}
   const rc=fx.match(/^recoil(\d+)$/);   // recoil: a share of the damage actually dealt comes back (indirect damage, so Spirit Ward blocks it)
   if(rc&&total>0&&a.hp>0){log(`${a.name} is hurt by recoil!`);indirect(a,total*rc[1]/100,log);}

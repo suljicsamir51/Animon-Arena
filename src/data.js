@@ -292,6 +292,18 @@ Reverse-Grip Slash|Weapon|P|90|95|12|bld30
 Street Brawl Flurry|Martial|P|28|90|10|hit2-5
 Drunken Sway|Martial|X|0|0|10|eva+1
 Murasame Cut|Poison|P|65|100|15|psn40
+Finger Snap|Reality|X|0|100|10|snap
+Coin Flip|Reality|S|65|100|15|hit1-2
+Frame Skip|Psychic|S|40|100|20|pr2
+Zero Effort|Psychic|S|75|100|10|zero
+Lucky Strike|Light|S|75|100|15|brn33
+Loaded Dice|Neutral|S|75|100|15|seal33
+Rigged Game|Lightning|S|65|85|15|par33
+Jackpot|Neutral|X|0|0|8|heal25
+Soul Crusher|Spirit|P|75|100|15|flinch30
+Beast Rampage|Beast|P|125|100|1|rampage
+Unchained Roar|Sound|S|100|100|10|
+Devour|Beast|P|125|100|1|devour
 Little War Horn|Weapon|X|0|0|8|+atk2
 Instant Assassination|Weapon|P|45|100|20|pr1
 Executioner's Strike|Shadow|P|100|90|8|
@@ -773,6 +785,9 @@ revy|Revy (Two Hands)|Weapon/Fire|74,108,70,65,70,110|Deadeye,Hawk Vision,Bloodl
 hyakkimaru|Hyakkimaru|Weapon/Demon|77,105,80,50,90,100|Reclaimed Body,Guts,Spirit Ward|Hellblade Slash;Prosthetic Arm Cannon;Soul Sight;Reclaim Strike
 king|King|Martial/Psychic|107,114,85,65,75,100|King Engine,Mistaken Legend,Gamer Reflex|Hidden Fist of the Strongest;Gamer's Dash;Button Mash Combo;Terrifying Presence
 buggy|Buggy|Weapon/Fire|92,86,76,95,75,85|Chop-Chop Immunity,Clown's Fortune,Flashy Showman|Buggy Ball Cannon;Bara Bara Slash;Reckless Circus Charge;Flashy Smokescreen
+x|X|Psychic/Reality|90,85,90,105,90,110|Reality Snap|Finger Snap;Coin Flip;Frame Skip;Zero Effort
+lucky_cyan|Lucky Cyan|Light/Lightning|85,60,75,100,85,95|Jackpot Aura|Lucky Strike;Loaded Dice;Rigged Game;Jackpot
+little_johnny|Little Johnny|Spirit/Beast|95,60,75,60,75,55|Soulbonding|Soul Crusher;Beast Rampage;Unchained Roar;Devour
 chopper|Tony Tony Chopper|Beast/Nature|104,103,80,65,85,90|Monster Point,Doctor's Orders,Snow Reindeer|Emergency Medicine;Guard Point;Heavy Gong;Monster Point Crush
 jinbe|Jinbe|Water/Martial|120,105,105,70,95,60|Fish-Man Instinct,Sea Karate Mastery,Loyal Heart|Fish-Man Karate;Vagabond Drill;Ocean Current Throw;Water Shot
 reiner|Reiner Braun|Earth/Martial|116,110,66,49,94,66|Armored Titan,Guts,Guardian Oath|Armored Charge;Shoulder Tackle;Hardened Armor Wall;Steam Regeneration
@@ -810,13 +825,14 @@ rows(CHARS).forEach((l,k)=>{const f=l.split('|');
   const[first,...extra]=ability.split(',');
   chars[id]={id,name,types:t.split('/'),stats:s.split(',').map(Number),ability:first,extra,moves:m.split(';')};});
 // Extra abilities a player can pick instead of the default.
-const ALT={goku:'Bloodlust,Ultra Instinct',vegeta:'Rival Fire,Pride Surge',naruto:'Nakama Bond,Nine-Tails Chakra',sasuke:'Weak Point,Mastermind',luffy:'Adrenaline Rush,Twisted Fate',zoro:'Brute Impact,Conqueror Aura',ichigo:'Tactical Retreat,Rage Awakening',tanjiro:'Calm Flow,Poker Face',saitama:'Poker Face,Guts',sukuna:'Brute Impact,Final Curse',gojo:'Mirror Counter,Calm Flow',dio:'Mastermind,Twisted Fate',saber:'Guardian Oath,Rival Fire',genos:'Mastermind,Adrenaline Rush',shinobu:'Endless Combo,Tactical Retreat',uta:'Nakama Bond,Pride Surge',mob:'Chaos Heart,Mimic Essence',madoka:'Mirror Counter,Limitless Veil'};
+const ALT={goku:'Bloodlust,Ultra Instinct',vegeta:'Rival Fire,Pride Surge',naruto:'Nakama Bond,Nine-Tails Chakra',sasuke:'Weak Point,Mastermind',luffy:'Adrenaline Rush,Twisted Fate',zoro:'Brute Impact,Conqueror Aura',x:'Calm Flow,Poker Face',little_johnny:'Guts,Final Curse',ichigo:'Tactical Retreat,Rage Awakening',tanjiro:'Calm Flow,Poker Face',saitama:'Poker Face,Guts',sukuna:'Brute Impact,Final Curse',gojo:'Mirror Counter,Calm Flow',dio:'Mastermind,Twisted Fate',saber:'Guardian Oath,Rival Fire',genos:'Mastermind,Adrenaline Rush',shinobu:'Endless Combo,Tactical Retreat',uta:'Nakama Bond,Pride Surge',mob:'Chaos Heart,Mimic Essence',madoka:'Mirror Counter,Limitless Veil'};
 for(const c of Object.values(chars)){c.abilities=[c.ability,...(c.extra.length?c.extra:(ALT[c.id]||'Guardian Oath,Mastermind').split(','))];delete c.extra;}
 
 // ---- Hidden anime tags ----
 // Not shown anywhere in the UI. The lobby search looks at them, so typing "one piece" lists every One Piece character.
 // Format per line:  Title|alias;alias;...:id id id   (aliases are abbreviations / alternative spellings people type)
-const ANIME_RAW=`Dragon Ball|dbz;dbs;dragon ball z;dragon ball super:goku vegeta gohan frieza piccolo hit broly
+const ANIME_RAW=`To Be Hero X|tbhx;to be hero:x lucky_cyan little_johnny
+Dragon Ball|dbz;dbs;dragon ball z;dragon ball super:goku vegeta gohan frieza piccolo hit broly
 Naruto|naruto shippuden;shippuden:naruto gaara sasuke itachi kakashi madara hinata shikamaru temari hidan choji
 One Piece|op;wano:luffy zoro uta sanji ace shanks kizaru buggy chopper jinbe whitebeard kaido
 Bleach|tybw:ichigo rukia aizen byakuya kenpachi yoruichi
@@ -897,6 +913,9 @@ const CRIT={levi:[14,1.6],zoro:[10,1.6],sasuke:[10,1.5],genos:[8,1.5],saitama:[4
 for(const c of Object.values(chars))[c.crit,c.critx]=CRIT[c.id]||[4,1.5];
 const INFO={'Oni Blood':'+50% ATK below half HP','Last Resolve':'+30% damage below 25% HP','Hollow Rebirth':'Restores 1/16 max HP every turn','Hawk Vision':'+20% crit chance','Iron Body':'Takes 20% less damage',Bloodlust:'On KO: ATK +1 stage','Rising Spirit':'On KO: +1 SPE stage','Style Mastery':'STAB moves hit even harder (x1.5 becomes x1.875)','Hero Hide':'Immune to critical hits','Holy Vessel':'Immune to Burn, Poison, Bleed and Seal','Crimson Feast':'Heals 25% of damage dealt','Limitless Veil':'Half damage while above 75% HP','Conqueror Aura':'On entry: foe ATK -25% for 2 turns',Guts:'At full HP, survives a lethal hit with 1 HP','Unbroken Soul':'Immune to Fear, Confusion and Flinch','Weak Point':'Ignores 25% of the target\'s defense','Precise Form':'Moves with power 60 or less deal x1.5','Fresh Start':'Switching out cures status','Plot Armor':'+20% damage','Spirit Ward':'Immune to indirect damage','Twisted Fate':'Stat changes are reversed','Calm Flow':'SPA and SPD cannot be lowered by foes','Nakama Bond':'25% of healing is shared with the most hurt ally','Rage Awakening':'After taking a crit: ATK +1 stage','Tactical Retreat':'Below 25% HP, switches out automatically (once)','Poker Face':'Ignores the foe\'s stat boosts','Adrenaline Rush':'+30% SPE while statused','Endless Combo':'Multi-hit moves always hit the maximum times','Final Curse':'When KO\'d, the attacker loses 25% max HP','Brute Impact':'+30% damage, but moves lose secondary effects','Chaos Heart':'End of turn, with no stat change active: a random stat +1 stage','Mimic Essence':'Becomes the type of the move that hit it','Guardian Oath':'The first hit taken is halved',Mastermind:'+30% damage when moving after the foe','Rival Fire':'When foe lowers a stat: ATK +1 stage','Pride Surge':'When foe lowers a stat: SPA +1 stage','Mirror Counter':'Reflects status moves back',Deadeye:'Moves are more accurate (+10)','Flash Motion':'+25% SPE','Fatal Edge':'Stronger critical hits','Mirror Trap':'First damaging hit taken after switching in: the attacker loses 1/6 of its max HP','Ruthless Pride':'Moves with power 100 or more deal x1.25','Exorcist Eye':'Resisted attacks deal neutral damage instead','Reclaimed Body':'On KO: restores 25% of max HP'};
 Object.assign(INFO,{
+ 'Reality Snap':'Finger Snap also raises DEF to the maximum (+3) if the foe has more ATK than SPA, or SPD to the maximum if it has more SPA. Fails if they are equal',
+ 'Jackpot Aura':'Every chance-based side effect of this character\'s moves happens 100% of the time',
+ 'Soulbonding':'First time HP drops below 75%: Big Johnny takes over until the battle ends (ATK, SPA, SPE x2.5), but loses 1/8 max HP after every attack',
  'King Engine':'Before each foe move: 20% chance the foe is frightened and loses it',
  'Mistaken Legend':'Foes have -10 accuracy against this character',
  'Gamer Reflex':'Priority moves deal x1.5 damage',

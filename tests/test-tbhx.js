@@ -1,0 +1,17 @@
+const E=require('../src/engine'),{chars,moves}=require('../src/data'),assert=require('assert');
+const mk=(a,b)=>{const p=[a,b].map((id,i)=>{const t=[E.make(id)];t[0].team=t;return{name:'P'+i,active:0,team:t,sand:0}});return{p,tailwind:[0,0],trickRoom:0,turn:1}};
+const run=(b,m,l=[])=>{const a=b.p[0].team[0];E.attack(a,b.p[1].team[0],a.moves.indexOf(m),x=>l.push(x),b,0);return l};
+let n=0;const R=Math.random;
+let b=mk('x','zoro'),x=b.p[0].team[0];x.hp=50;run(b,'Finger Snap');assert.deepStrictEqual(x.mod,{stat:'def',stage:3});n++;
+b=mk('x','gojo');run(b,'Finger Snap');assert.strictEqual(b.p[0].team[0].mod.stat,'spd');n++;
+const dmg=st=>{Math.random=()=>0.5;const b=mk('x','zoro'),d=b.p[1].team[0];d.max=d.hp=99999;if(st)d.mod={stat:'spe',stage:st};run(b,'Zero Effort');Math.random=R;return d.max-d.hp};
+assert(Math.abs(dmg(1)/dmg(0)-2)<0.2);assert(Math.abs(dmg(3)/dmg(0)-3)<0.2);n+=2;
+for(let i=0;i<300;i++)for(const[m,s]of[['Lucky Strike','brn'],['Loaded Dice','seal'],['Rigged Game','par']]){const b=mk('lucky_cyan','zoro'),d=b.p[1].team[0];d.max=d.hp=99999;run(b,m);if(d.hp<d.max)assert.strictEqual(d.status,s);}n++;
+b=mk('little_johnny','zoro');let j=b.p[0].team[0];E.hurt(j,j.max*0.3,()=>{});assert.strictEqual(j.form,'big');n++;
+let h=j.hp,z=b.p[1].team[0];z.max=z.hp=99999;run(b,'Unchained Roar');assert.strictEqual(j.hp,h-Math.floor(j.max/8));n++;
+b=mk('little_johnny','zoro');j=b.p[0].team[0];b.p[1].team[0].hp=b.p[1].team[0].max=99999;run(b,'Devour');assert.deepStrictEqual(j.mod,{stat:'def',stage:-3});assert.strictEqual(j.pp[3],0);n++;
+console.log('New characters:',n,'checks OK');
+b=mk('lucky_cyan','zoro');let c=b.p[0].team[0];c.hp=10;run(b,'Jackpot');assert.strictEqual(c.hp,10+Math.floor(c.max*0.25));
+Math.random=()=>0.1;b=mk('little_johnny','zoro');b.p[1].team[0].hp=b.p[1].team[0].max=99999;run(b,'Soul Crusher');assert(b.p[1].team[0].flinch);Math.random=R;
+b=mk('little_johnny','zoro');b.p[1].team[0].hp=b.p[1].team[0].max=99999;run(b,'Beast Rampage');assert.strictEqual(b.p[0].team[0].mod.stage,-3);
+console.log('Jackpot, flinch and Rampage OK');

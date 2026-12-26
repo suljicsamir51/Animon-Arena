@@ -21,7 +21,7 @@ const IMG={};
 function blank(id){const c=D.chars[id],t=c.name.split(' ').map(w=>w[0]).join('').slice(0,2);
   return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="76" height="104"><rect width="76" height="104" fill="${TC[c.types[0]]}"/><text x="38" y="63" font-size="30" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${ink(TC[c.types[0]])}">${t}</text></svg>`);}
 
-const FORM={hollow:['#f8fafc','#7f1d1d','HOLLOW MODE'],ultra:['#dbeafe','#64748b','ULTRA INSTINCT'],kurama:['#fbbf24','#c2410c','KURAMA MODE'],shukaku:['#fde68a','#92400e','SHUKAKU MODE']};
+const FORM={big:['#fca5a5','#7f1d1d','BIG JOHNNY'],hollow:['#f8fafc','#7f1d1d','HOLLOW MODE'],ultra:['#dbeafe','#64748b','ULTRA INSTINCT'],kurama:['#fbbf24','#c2410c','KURAMA MODE'],shukaku:['#fde68a','#92400e','SHUKAKU MODE']};
 const formArt=f=>FORM[f]?'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 408"><rect width="300" height="408" fill="${FORM[f][1]}"/><path d="M150 20L190 120L270 80L235 190L290 260L220 270L240 380L150 320L60 380L80 270L10 260L65 190L30 80L110 120Z" fill="${FORM[f][0]}"/><text x="150" y="232" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="25" fill="#111">${FORM[f][2]}</text></svg>`):'';
 const imgUrl=(id,form)=>(form&&(IMG[id+'_'+form]||(form==='titan'?titanArt(id):form==='devil'?devilArt(id):formArt(form))))||IMG[id]||'';
 function face(id,form){const i=document.createElement('img');i.dataset.id=id;if(form)i.dataset.form=form;i.alt=D.chars[id].name;i.loading='lazy';i.referrerPolicy='no-referrer';
@@ -242,6 +242,7 @@ const chipsHtml=c=>
   (c.voided>0?`<span class="chip bad">Unlimited Void (${c.voided})</span>`:'')+
   (c.bored>0?`<span class="chip up">Boredom ${c.bored}/3</span>`:'')+
   (c.form==='hollow'?`<span class="chip bad">${icLog('hollow-mask',16)} Hollow Mode · ATK/SPA ×1.5</span>`:'')+
+  (c.form==='big'?`<span class="chip bad">${ic('titan-form')} Big Johnny · ATK/SPA/SPE MAX</span>`:'')+
   (c.form==='monster'?`<span class="chip bad">${icLog('monster-point',16)} Monster Point · ATK ×2.5</span>`:'')+
   (c.form==='titan'&&D.titans&&D.titans[c.ability]?`<span class="chip bad">${ic('titan-form')} ${esc(c.ability)} · ${SN[D.titans[c.ability]]} MAX</span>`:'')+
   (c.form==='devil'&&D.devils&&D.devils[c.ability]?`<span class="chip bad">${icLog('devil-form',16)} Devil Form · ${SN[D.devils[c.ability]]} MAX</span>`:'')+
@@ -249,6 +250,7 @@ const chipsHtml=c=>
   (c.status?`<span class="chip bad">${siIcon(c.status)} ${STN[c.status]}</span>`:'')+
   (c.mod?`<span class="chip ${c.mod.stage>0?'up':'bad'}">${c.mod.stage>0?icLog('stat-stages',16):'▼'} ${SN[c.mod.stat]} ${c.mod.stage>0?'+':''}${c.mod.stage}</span>`:'')+
   (c.intim>0?`<span class="chip bad">${ic('intimidated')} ATK -25% (${c.intim})</span>`:'')+
+  (c.trap>0?`<span class="chip bad">${ic('trapped')} Trapped (${c.trap})</span>`:'')+
   (c.perish>0?`<span class="chip bad">${ic('death-mark')} Death Mark ${c.perish}</span>`:'');
 let fnI=0;const FN_X=[0,-30,26,-14,32,-26];
 function floatNum(host,n){const e=E('div','dmg'+(n>0?' heal':''),(n>0?'+':'-')+Math.abs(n));e.style.marginLeft=FN_X[fnI++%FN_X.length]+'px';host.append(e);setTimeout(()=>e.remove(),1200);}
@@ -345,7 +347,7 @@ function startTimer(ms,tot){
 /* ---- battle log: kept per turn, rendered with icons; last 3 lines under the fighters ---- */
 let logGroups=[],lastSig='',logOpen=false;
 const RULES=[   // [pattern, CSS class, icon in /icons/log/]
-  [/Monster Point/,'crit','monster-point'],[/Hollow Mode/,'crit','hollow-mask'],
+  [/Monster Point/,'crit','monster-point'],[/Big Johnny takes over/,'crit','monster-point'],[/Hollow Mode/,'crit','hollow-mask'],
   [/Kurama Mode/,'crit','kurama-mode'],[/Shukaku Mode/,'crit','shukaku-mode'],[/enters Ultra Instinct/,'crit','ultra-instinct'],[/Devil Form/,'crit','devil-form'],[/Fish-Man Instinct|Master of the Sea/,'field','sea-instinct'],[/King Engine|frightened/,'stat','king-engine'],[/hurt by recoil/,'dmgn','recoil'],
   [/^Super effective!/,'sup','super-effective'],[/^Not very effective/,'res','not-very-effective'],[/^Critical hit/,'crit','critical'],
   [/fainted!$|claimed by the Death Mark/,'ko','faint'],

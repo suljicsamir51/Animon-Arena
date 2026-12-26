@@ -37,7 +37,7 @@ const foe=(o={})=>mk({name:'Foe',moveNames:['Ki Punch'],...o});
   t.ok(use('Death Clock Decree',(a,d)=>d.perish=2),'Death Mark not repeated');
   t.ok(use('Sleeping Swordplay'),'sleep move only while asleep');
   // every move effect of the game is known to the bot (a new effect must be reviewed here and in bot.js)
-  const KNOWN=/^$|^(coffin|burial|sand|wall|serious|bored|heal|void|talk|snore|shield|trap|smoke|sacbld|exhaust|mana|lightfield|darkfield|trickroom|tailwind|perish|sale|monster|fakeout|fear|cnf|par|psn|slp|bln|drain\d*|hit\d-\d|pr-?\d|fix\d+|first\d+|recoil\d+|byhp\d+|(atk|def|spa|spd|spe)-\d(:\d+)?|accu-\d|eva\+1|\+(atk|def|spa|spd|spe)\d|(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear|bln)\d*)$/;
+  const KNOWN=/^$|^(coffin|burial|sand|wall|serious|bored|heal|void|talk|snore|shield|trap|smoke|sacbld|exhaust|mana|snap|zero|heal25|flinch30|rampage|devour|lightfield|darkfield|trickroom|tailwind|perish|sale|monster|fakeout|fear|cnf|par|psn|slp|bln|drain\d*|hit\d-\d|pr-?\d|fix\d+|first\d+|recoil\d+|byhp\d+|(atk|def|spa|spd|spe)-\d(:\d+)?|accu-\d|eva\+1|\+(atk|def|spa|spd|spe)\d|(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear|bln)\d*)$/;
   t.eq(Object.values(moves).filter(m=>!KNOWN.test(m.fx.split(' ')[0])).map(m=>m.name),[],'all move effects covered');
   // switching
   const psy=weakTypeFor('Martial');

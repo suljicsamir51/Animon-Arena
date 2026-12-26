@@ -16,7 +16,7 @@ const MAX_AFK=3; // consecutive missed turns (60 s each) before a player forfeit
 function validate(t){
   if(!Array.isArray(t)||t.length!==5)return 'A team must have exactly 5 characters.';
   if(new Set(t.map(x=>String(x).split(':')[0])).size!==5)return 'The same character cannot appear twice.';
-  if(new Set(t.map(x=>chars[String(x).split(':')[0]]?.name.toLowerCase())).size!==5)return 'The same character cannot appear twice (duplicate name).';
+  if(new Set(t.map(x=>chars[String(x).split(':')[0]]?.name?.toLowerCase())).size!==5)return 'The same character cannot appear twice (duplicate name).';
   const bad=t.find(id=>{if(typeof id!=='string')return true;const[k,ab]=id.split(':');return !Object.hasOwn(chars,k)||(ab!==undefined&&!chars[k].abilities.includes(ab));});
   return bad===undefined?null:'Unknown character on team.';
 }
@@ -65,7 +65,7 @@ function timeout(b){
     if(a.hp<=0)choose(s.ws,{kind:'switch',i:s.team.findIndex(c=>c.hp>0)},true);
     else choose(s.ws,{kind:'move',i:E.fallback(a)},true);});
 }
-const pub=f=>({id:f.id,name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish,intim:f.intim,form:f.form,tired:f.tired,voided:f.voided,bored:f.bored,stacks:f.stacks,sub:f.sub});
+const pub=f=>({id:f.id,name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish,intim:f.intim,form:f.form,tired:f.tired,voided:f.voided,bored:f.bored,stacks:f.stacks,sub:f.sub,trap:f.trap});
 function state(b,logs,result,skip){
   clearTimeout(b.timer);b.deadline=result?0:Date.now()+TURN_MS;if(!result)b.timer=setTimeout(()=>timeout(b),TURN_MS);
   b.hist.push(...logs);
@@ -314,6 +314,7 @@ wss.on('connection',(sock,req)=>{
       send(ws,{t:'resumed',token:ws.token});
       if(ws.tour)tours.push(ws.tour);else send(ws,{t:'tour',s:null});
       if(ws.watch){watch(ws,ws.watch);pushLobby();return;}
+      if(ws.code){send(ws,{t:'status',mode:'room',code:ws.code,pub:ws.pub});pushLobby();return;}
       if(ws.last&&(ws.b||ws.opp)){let raw=ws.last;
         if(ws.b&&!ws.b.over&&ws.b.deadline)try{const o=JSON.parse(raw);o.ms=Math.max(0,ws.b.deadline-Date.now());raw=JSON.stringify(o);}catch{}
         sock.send(raw);if(ws.b&&!ws.b.need[ws.i])send(ws,{t:'wait'});
@@ -348,7 +349,8 @@ wss.on('connection',(sock,req)=>{
     if(m.t==='join'){
       const code=cleanCode(m.code);host=rooms.get(code);
       if(host===ws)return send(ws,{t:'error',msg:'That is your own room - share the code with a friend.'});
-      if(!host||host.readyState!==1)return send(ws,{t:'error',msg:'Room not found. Check the code - the room may have been closed.'});
+      if(host&&host.readyState!==1)return send(ws,{t:'error',msg:'The host is reconnecting. Try again in a few seconds.'});
+      if(!host)return send(ws,{t:'error',msg:'Room not found. Check the code - the room may have been closed.'});
     }
     if(m.t==='create'&&rooms.size>=MAX_ROOMS&&!ws.code)return send(ws,{t:'error',msg:'Too many open rooms right now. Try again in a minute.'});
     const spec=m.t!=='join'&&m.t!=='bot'&&m.spec===true;
@@ -371,7 +373,7 @@ wss.on('connection',(sock,req)=>{
   sock.on('close',()=>{
     if(ws.sock!==sock)return;ws.sock=null;const p=ws;
     const w=live.get(p.watch);if(w)w.watchers.delete(p);   // p.watch stays, so a reconnect goes back to the match
-    if(!p.b&&(p===waiting||p.code))leave(p);
+    if(!p.b&&p===waiting)leave(p);   // an open room stays for GRACE, so a phone can switch apps to share the code
     else if(p.b)send(p.opp,{t:'info',msg:'Your opponent lost connection. They have '+(p.tour?TOUR_GRACE:GRACE)/1000+' s to return.'});
     if(p.tour)tours.push(p.tour);
     p.gone=setTimeout(()=>{leave(p);sessions.delete(p.token);pushLobby();},p.tour&&!p.tour.over?TOUR_GRACE:GRACE);

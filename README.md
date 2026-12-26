@@ -404,3 +404,7 @@ New rules in `engine.js`:
 
 ## Bot
 Težine: Easy, Normal, Hard. Detalji u BOT.md. Testovi: `npm run test:bot`, simulacija: `npm run sim:bot`.
+
+## To Be Hero X
+
+New characters: **X**, **Lucky Cyan**, **Little Johnny**. Pictures: images.json keys `x`, `lucky_cyan`, `little_johnny`, `little_johnny_big`, or files `img/<key>.jpg|png|webp`.

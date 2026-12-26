@@ -1,7 +1,7 @@
 // Startup / CI check for data.js. Run it alone with `npm run check`; server.js runs it before listening.
 // Errors stop the server (so a typo fails the Render deploy instead of breaking a match later).
 // Warnings are only printed.
-const FX=[/^(exhaust|void|serious|bored|sale|mana)$/,/^wall$/,
+const FX=[/^(exhaust|void|serious|bored|sale|mana)$/,/^(snap|zero|heal25|flinch30|rampage|devour)$/,/^wall$/,
   /^$/,/^pr-?\d$/,/^\+(atk|def|spa|spd|spe)\d$/,/^hit[1-9]-[1-9]$/,/^fix\d+$/,
   /^(atk|def|spa|spd|spe|accu)-\d$/,/^(atk|def|spa|spd|spe)-\d:\d+$/,
   /^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear|bln)(\d+)?$/,
