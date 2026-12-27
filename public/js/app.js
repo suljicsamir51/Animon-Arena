@@ -698,6 +698,25 @@ $('mbarBtn').onclick=()=>{
 mbar();
 
 /* ---------- fight a boss: 5 vs 1 ---------- */
-$('bossBtn').onclick=()=>{const l=$('bossList');l.hidden=!l.hidden;if(l.hidden||!D)return;
-  l.replaceChildren(...Object.values(D.bosses).map(c=>{const b=E('button','bosscard',`<b>${c.name}</b><small>${c.types.join(' / ')} · ${c.ability}</small><small>${c.desc}</small>`);
-    b.onclick=()=>go('boss',c.id);return b;}));};
+const STAT_NAMES=['HP','Atk','Def','SpA','SpD','Spe'];
+function bossCard([id,c],n){
+  const stats=c.stats.map((v,k)=>`<li><span>${STAT_NAMES[k]}</span><i style="--v:${Math.min(100,v/1.5)}%"></i><b>${v}</b></li>`).join('');
+  const mv=c.moves.map(m=>`<li>${esc(m)}<small>${esc(D.moves[m].type)}</small></li>`).join('');
+  return `<article class="boss ${n?'red':'blue'}">
+    <div class="bpic" data-l="${esc(c.name[0])}"><img src="${esc(imgUrl(id))}" alt="${esc(c.name)}" referrerpolicy="no-referrer"><h3>${esc(c.name)}</h3></div>
+    <div class="bbody">
+      <p class="btypes">${c.types.map(t=>`<span>${esc(t)}</span>`).join('')}<em>HP ×${c.hpMul}</em></p>
+      <p class="babil"><b>${esc(c.ability)}</b>${esc(c.desc)}</p>
+      <ul class="bstats">${stats}</ul>
+      <ul class="bmoves">${mv}</ul>
+      <button data-boss="${esc(id)}">Fight ${esc(c.name)}</button>
+    </div></article>`;
+}
+$('bossBtn').onclick=()=>{
+  if(!D)return say('Still loading - please wait a moment.');
+  det=null;logOpen=false;modal('bosssheet');
+  const sh=$('sheet');
+  sh.innerHTML=`<button class="x" aria-label="Close">✕</button><h2>Choose your boss</h2><p class="sub">Your team of 5 against one boss. Bosses are immune to status conditions.</p><div class="bosses">${Object.entries(D.bosses).map(bossCard).join('')}</div>`;
+  for(const im of sh.querySelectorAll('.bpic img'))im.onerror=()=>im.remove();
+  for(const b of sh.querySelectorAll('[data-boss]'))b.onclick=()=>{closeModal();go('boss',b.dataset.boss);};
+};

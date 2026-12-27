@@ -360,7 +360,7 @@ wss.on('connection',(sock,req)=>{
       if(!host)return send(ws,{t:'error',msg:'Room not found. Check the code - the room may have been closed.'});
     }
     if(m.t==='create'&&rooms.size>=MAX_ROOMS&&!ws.code)return send(ws,{t:'error',msg:'Too many open rooms right now. Try again in a minute.'});
-    const spec=m.t!=='join'&&m.t!=='bot'&&m.spec===true;
+    const spec=!['join','bot','boss'].includes(m.t)&&m.spec===true;
     if(spec&&specSlots(ws)>=MAX_SPEC)return send(ws,{t:'error',msg:`Spectator limit reached (${MAX_SPEC}/${MAX_SPEC}). Turn off "Allow spectators" or try again later.`});
     leave(ws);ws.team=m.team.map(String);ws.name=cleanName(m.name);ws.spec=spec;
     if(m.t==='boss'){if(Object.hasOwn(Boss.BOSSES,m.boss))start(ws,bossFoe(m.boss));}

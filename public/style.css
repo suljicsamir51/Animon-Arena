@@ -740,4 +740,30 @@ body.fight header.top .brand span{display:none}
 body.touring #mbar{display:none}
 
 #bossBtn{width:100%;background:#c81e2c;color:#fff}
-.bosscard{display:flex;flex-direction:column;width:100%;margin-top:8px;text-align:left;background:#2a0b10;color:#fff;border:2px solid #c81e2c}
+
+/* ---------- boss select ---------- */
+#sheet.bosssheet{max-width:900px;background:linear-gradient(115deg,#0c1c45,var(--bg) 50%,#3a0a14)}
+.bosssheet h2,.bosssheet>.sub{text-align:center}
+#sheet.bosssheet h2{font-size:38px}
+.bosses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.boss{--c:var(--blue);display:flex;flex-direction:column;overflow:hidden;border:2px solid var(--c);border-radius:16px;background:var(--card);box-shadow:0 0 28px -10px var(--c);transition:box-shadow .2s,transform .2s}
+.boss.red{--c:var(--hot)}
+.boss:hover,.boss:focus-within{transform:translateY(-3px);box-shadow:0 0 42px -4px var(--c)}
+.bpic{position:relative;height:250px;background:radial-gradient(circle at 50% 35%,var(--c),#070912 80%)}
+.bpic::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;font:120px var(--display);opacity:.35}
+.bpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.bpic h3{position:absolute;inset:auto 0 0;margin:0;padding:40px 16px 6px;font:400 52px/1 var(--display);letter-spacing:3px;background:linear-gradient(transparent,#10182a)}
+.bbody{display:flex;flex:1;flex-direction:column;gap:12px;padding:12px 16px 16px}
+.bbody p,.bbody ul{margin:0;padding:0;list-style:none}
+.btypes{display:flex;flex-wrap:wrap;gap:6px}
+.btypes span,.btypes em{padding:2px 10px;border-radius:99px;border:1px solid var(--c);font-weight:800;font-style:normal;font-size:12px}
+.btypes em{margin-left:auto;background:var(--c);color:#070912}
+.babil{color:var(--mute);font-size:13px}.babil b{display:block;color:var(--ink);font-size:14px}
+.bstats li{display:grid;grid-template-columns:34px 1fr 30px;gap:8px;align-items:center;font-size:12px}
+.bstats i{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--c) var(--v),#ffffff14 var(--v))}
+.bstats b{text-align:right}
+.bbody .bmoves{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bmoves li{padding:6px 8px;border-radius:8px;background:#ffffff0d;font-weight:800;font-size:12px}
+.bmoves small{display:block;color:var(--mute);font-weight:400}
+.bbody button{margin-top:auto;min-height:48px;border:0;background:var(--c);color:#070912;font:400 22px var(--display);letter-spacing:2px}
+@media(max-width:640px){.bosses{grid-template-columns:1fr}.bpic{height:210px}}
