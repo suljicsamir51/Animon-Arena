@@ -738,3 +738,6 @@ body.fight header.top .brand span{display:none}
 #tour .hintline{margin:8px 0 0;text-align:center;color:var(--mute);font-size:12px}
 #tour button[data-quit]{justify-self:center;min-width:220px;background:transparent}
 body.touring #mbar{display:none}
+
+#bossBtn{width:100%;background:#c81e2c;color:#fff}
+.bosscard{display:flex;flex-direction:column;width:100%;margin-top:8px;text-align:left;background:#2a0b10;color:#fff;border:2px solid #c81e2c}

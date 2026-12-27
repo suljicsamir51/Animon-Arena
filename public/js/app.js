@@ -38,7 +38,7 @@ function problems(t){
   t=t||team;
   if(t.length!==5)return `Pick ${5-t.length} more character${5-t.length===1?'':'s'} - a team needs exactly 5.`;
   const ids=t.map(tid);
-  if(ids.some(i=>!Object.hasOwn(D.chars,i)))return 'Unknown character on the team.';
+  if(ids.some(i=>!Object.hasOwn(D.chars,i)||D.chars[i].boss))return 'Unknown character on the team.';
   if(new Set(ids).size!==5)return 'The same character cannot appear twice.';
   if(new Set(ids.map(i=>D.chars[i].name.toLowerCase())).size!==5)return 'Two characters share the same name.';
   for(const e of t){const[i,ab]=e.split(':'),c=D.chars[i];if(ab&&!c.abilities.includes(ab))return `${c.name} has an invalid ability.`;}
@@ -255,7 +255,7 @@ const chipsHtml=c=>
 let fnI=0;const FN_X=[0,-30,26,-14,32,-26];
 function floatNum(host,n){const e=E('div','dmg'+(n>0?' heal':''),(n>0?'+':'-')+Math.abs(n));e.style.marginLeft=FN_X[fnI++%FN_X.length]+'px';host.append(e);setTimeout(()=>e.remove(),1200);}
 const pipsMine=(team,active)=>team.map((c,i)=>`<i class="pip${c.hp>0?'':' out'}${i===active?' cur':''}" title="${esc(c.name)}"></i>`).join('');
-const pipsFoe=left=>Array.from({length:5},(_,i)=>`<i class="pip${i<left?'':' out'}"></i>`).join('');
+const pipsFoe=(left,total=5)=>Array.from({length:total},(_,i)=>`<i class="pip${i<left?'':' out'}"></i>`).join('');
 function fighter(side,c,title,pips){
   const root=$(side==='me'?'me':'foe');let p=prev[side],d=root.firstElementChild;
   const now=Math.max(0,c.hp/c.max*100),fresh=!d||!p||p.id!==c.id;
@@ -287,7 +287,7 @@ function fighter(side,c,title,pips){
   prev[side]={id:c.id,hp:c.hp,form:c.form||null};
 }
 function showFighters(m,s){
-  fighter('foe',m.foe.c,`${m.foe.name} · ${m.foe.left} left`,s?pipsFoe(m.foe.left):undefined);
+  fighter('foe',m.foe.c,`${m.foe.name} · ${m.foe.left} left`,s?pipsFoe(m.foe.left,m.foe.total):undefined);
   fighter('me',m.you,'You',s?pipsMine(s.you.team,s.you.active):undefined);
 }
 
@@ -320,7 +320,7 @@ function fxLayers(s){
 }
 /* team trackers in the free corners of the arena (desktop); phones use the pips inside each card */
 function teams(s){
-  $('foeTeam').innerHTML=`<h4>${esc(s.foe.name)}</h4><div class="big">${s.foe.left}<small style="font-size:14px;letter-spacing:0"> of 5 left</small></div><div class="pips">${pipsFoe(s.foe.left)}</div>`;
+  $('foeTeam').innerHTML=`<h4>${esc(s.foe.name)}</h4><div class="big">${s.foe.left}<small style="font-size:14px;letter-spacing:0"> of ${s.foe.total||5} left</small></div><div class="pips">${pipsFoe(s.foe.left,s.foe.total)}</div>`;
   const box=E('div','mates');
   s.you.team.forEach((c,i)=>{
     const m=E('div','mate'+(i===s.you.active?' cur':'')+(c.hp>0?'':' out'),`<span></span><div class="mini-hp"><i></i></div><small></small>`);
@@ -474,7 +474,7 @@ let lastBoot=null,restarted=false,lostWait='idle',firstHello=true;
 lastBoot=ssGet('boot');
 function showNotice(t){$('noticeTxt').textContent=t;$('notice').hidden=false;}
 const getJSON=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json();});
-async function loadData(){const[d,i]=await Promise.all([getJSON('/api/data'),getJSON('/api/images')]);D=d;Object.assign(IMG,i.images);}
+async function loadData(){const[d,i]=await Promise.all([getJSON('/api/data'),getJSON('/api/images')]);D=d;for(const[k,v]of Object.entries(d.bosses))Object.defineProperty(d.chars,k,{value:v,configurable:true});Object.assign(IMG,i.images);}
 function initData(){   // runs once, right after the data arrived
   team=team.filter(i=>Object.hasOwn(D.chars,tid(i))).map(fixAb).filter((e,n,a)=>a.findIndex(x=>tid(x)===tid(e))===n).slice(0,5);
   const an=saved[active]&&saved[active].name;
@@ -553,13 +553,13 @@ $('name').value=(lsGet('animonName')||'').slice(0,20);
 for(const id of['pub','spec']){const c=$(id);c.checked=lsGet('animon_'+id)==='1';c.onchange=()=>{lsSet('animon_'+id,c.checked?'1':'0');ui();};}
 start();
 $('again').onclick=()=>out({t:'rematch'});
-const go=t=>{
+const go=(t,boss)=>{
   if(!D||!ws||ws.readyState!==1)return say('Not connected yet - please wait a moment.');
   const p=problems();if(p)return say('⚠ '+p);
   if(!isSaved())return say('⚠ Save your team first (button "Save team").');
   if(status.mode!=='idle')return say('You are already searching or in a room. Cancel first.');
   if(t==='join'&&$('code').value.trim().length<4)return say('⚠ Enter the room code first.');
-  out({t,team,name:myName(),code:$('code').value,level:$('level').value,pub:$('pub').checked,spec:$('spec').checked&&!$('spec').disabled});
+  out({t,boss,team,name:myName(),code:$('code').value,level:$('level').value,pub:$('pub').checked,spec:$('spec').checked&&!$('spec').disabled});
 };
 $('level').value=['easy','normal','hard'].includes(lsGet('animon_level'))?lsGet('animon_level'):'normal';
 $('level').onchange=()=>lsSet('animon_level',$('level').value);
@@ -696,3 +696,8 @@ $('mbarBtn').onclick=()=>{
   else $('q').scrollIntoView({behavior:'smooth',block:'center'});
 };
 mbar();
+
+/* ---------- fight a boss: 5 vs 1 ---------- */
+$('bossBtn').onclick=()=>{const l=$('bossList');l.hidden=!l.hidden;if(l.hidden||!D)return;
+  l.replaceChildren(...Object.values(D.bosses).map(c=>{const b=E('button','bosscard',`<b>${c.name}</b><small>${c.types.join(' / ')} · ${c.ability}</small><small>${c.desc}</small>`);
+    b.onclick=()=>go('boss',c.id);return b;}));};

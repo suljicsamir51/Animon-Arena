@@ -3,12 +3,18 @@ const {CHART,moves,chars,INFO,TITANS,DEVILS,DEVIL_MOVES}=require('./src/data');
 const images=require('./src/images');
 const E=require('./src/engine');
 const Bot=require('./src/bot');
+function bossFoe(id){
+  const ws={name:chars[id].name,boss:id,team:[id],readyState:1,send(raw){const m=JSON.parse(raw);if(m.t!=='state'||m.result||!m.need||!ws.b)return;
+    const b=ws.b;setTimeout(()=>{if(b===ws.b&&!b.over)choose(ws,{...Boss.choose(b),turn:b.turn});},600);}};
+  return ws;
+}
 const crypto=require('crypto'),zlib=require('zlib');
 const RL=require('./src/ratelimit');
 const Tour=require('./src/tournament');
 const GRACE=60000,TOUR_GRACE=+process.env.TOUR_GRACE_MS||120000,tlive=new Map();   // tlive: tournament battles (watchable only by that tournament)
 // Fail fast: a typo in data.js stops the server (and the Render deploy) here, not in the middle of a match.
 if(!require('./src/validate-data').assertData(require('./src/data')))process.exit(1);
+const Boss=require('./src/boss');
 const BOOT=crypto.randomUUID().slice(0,8); // changes on every start; clients use it to notice a restart
 const {make,eff,enter,left,step,rnd}=E;
 const TURN_MS=+process.env.TURN_MS||60000;
@@ -17,7 +23,7 @@ function validate(t){
   if(!Array.isArray(t)||t.length!==5)return 'A team must have exactly 5 characters.';
   if(new Set(t.map(x=>String(x).split(':')[0])).size!==5)return 'The same character cannot appear twice.';
   if(new Set(t.map(x=>chars[String(x).split(':')[0]]?.name?.toLowerCase())).size!==5)return 'The same character cannot appear twice (duplicate name).';
-  const bad=t.find(id=>{if(typeof id!=='string')return true;const[k,ab]=id.split(':');return !Object.hasOwn(chars,k)||(ab!==undefined&&!chars[k].abilities.includes(ab));});
+  const bad=t.find(id=>{if(typeof id!=='string')return true;const[k,ab]=id.split(':');return !Object.hasOwn(chars,k)||chars[k].boss||(ab!==undefined&&!chars[k].abilities.includes(ab));});
   return bad===undefined?null:'Unknown character on team.';
 }
 const send=(ws,o)=>ws.readyState===1&&ws.send(JSON.stringify(o));
@@ -77,7 +83,7 @@ function state(b,logs,result,skip){
     const o=b.p[1-i],f=o.team[o.active];
     send(s.ws,{t:'state',turn:b.turn,log:logs,field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,trickRoom:b.trickRoom,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],sand:s.sand||0,foeSand:o.sand||0,result:result?(result==='draw'?'Draw.':result===s?'Victory!':'Defeat.'):null,
       need:b.need[i],ms:result?0:TURN_MS,tot:TURN_MS,you:{active:s.active,team:s.team},
-      foe:{name:o.name,left:left(o),c:pub(f)}});
+      foe:{name:o.name,left:left(o),total:o.team.length,c:pub(f)}});
   });
 }
 function start(x,y,wanted,tm){
@@ -130,7 +136,7 @@ function broadcastHP(b,tr,hp){b.p.forEach((s,i)=>{const o=b.p[1-i];
   let you=s.team[s.active],foe=pub(o.team[o.active]);
   if(tr&&s.team.includes(tr.t))you={...tr.t,...tr.snap,hp};
   else if(tr&&o.team.includes(tr.t))foe=pub({...tr.t,...tr.snap,hp});
-  send(s.ws,{t:'anim',field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],sand:s.sand||0,foeSand:o.sand||0,you,foe:{name:o.name,left:left(o),c:foe}});});
+  send(s.ws,{t:'anim',field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],sand:s.sand||0,foeSand:o.sand||0,you,foe:{name:o.name,left:left(o),total:o.team.length,c:foe}});});
   for(const w of b.watchers)send(w,{t:'specAnim',id:b.id,field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind,sand:b.p.map(x=>x.sand||0),p:sides(b,tr,hp)});}
 async function resolve(b){
   clearTimeout(b.timer);
@@ -176,6 +182,7 @@ function pushLobby(){
 function rematch(p){
   const o=p.opp;if(!o||p.b||p.tour)return;
   unwatch(p);
+  if(o.boss)return start(p,bossFoe(o.boss));
   if(o.name==='Bot'&&!o.token){const n=bot(o.level);n.team=o.team;return start(p,n);}
   if(o.opp!==p||o.b||o.readyState!==1)return send(p,{t:'info',msg:'Your opponent is no longer available.'});
   p.again=true;
@@ -235,7 +242,7 @@ const FILES={...Object.fromEntries(FONTS.map(u=>[u,[u.slice(1),'font/woff2']])),
 const apiCache={};
 function apiEntry(name){
   if(apiCache[name])return apiCache[name];
-  const obj=name==='data'?{chars,moves,info:INFO,chart:CHART,titans:TITANS,devils:DEVILS,devilMoves:DEVIL_MOVES}:{images:images.served()};
+  const obj=name==='data'?{chars,moves,info:INFO,chart:CHART,titans:TITANS,devils:DEVILS,devilMoves:DEVIL_MOVES,bosses:Boss.BOSSES}:{images:images.served()};
   const body=Buffer.from(JSON.stringify(obj));
   return apiCache[name]={body,gz:zlib.gzipSync(body),etag:'"'+sha(body).slice(0,20)+'"'};
 }
@@ -336,7 +343,7 @@ wss.on('connection',(sock,req)=>{
       if(m.a==='start'||m.a==='kick'){const e=tours.handle(ws,m);if(e)send(ws,{t:'error',msg:e});return;}
       if(m.a!=='create'&&m.a!=='join')return;
     }
-    if(!['search','create','join','bot','tour'].includes(m.t)||ws.b)return;
+    if(!['search','create','join','bot','tour','boss'].includes(m.t)||ws.b)return;
     if(ws.tour&&!ws.tour.over)return send(ws,{t:'error',msg:'Leave the tournament first.'});
     if(!LIM.off){const r=startLim.take(ip);if(!r.ok)return send(ws,{t:'error',msg:`Too many match requests from your network. Try again in ${r.retry} s.`});}
     const err=validate(m.team);if(err)return send(ws,{t:'error',msg:err});
@@ -356,7 +363,8 @@ wss.on('connection',(sock,req)=>{
     const spec=m.t!=='join'&&m.t!=='bot'&&m.spec===true;
     if(spec&&specSlots(ws)>=MAX_SPEC)return send(ws,{t:'error',msg:`Spectator limit reached (${MAX_SPEC}/${MAX_SPEC}). Turn off "Allow spectators" or try again later.`});
     leave(ws);ws.team=m.team.map(String);ws.name=cleanName(m.name);ws.spec=spec;
-    if(m.t==='bot')start(ws,bot(Bot.LEVELS.includes(m.level)?m.level:'easy'));
+    if(m.t==='boss'){if(Object.hasOwn(Boss.BOSSES,m.boss))start(ws,bossFoe(m.boss));}
+    else if(m.t==='bot')start(ws,bot(Bot.LEVELS.includes(m.level)?m.level:'easy'));
     else if(m.t==='search'){
       if(waiting&&waiting!==ws&&waiting.readyState===1){const o=waiting;waiting=null;pushLobby();start(o,ws,o.spec&&ws.spec);
         if(o.spec!==ws.spec)send(o.spec?o:ws,{t:'info',msg:'Your opponent did not allow spectators, so this match is private.'});

@@ -5,7 +5,7 @@ const rnd=n=>Math.random()*n, chance=p=>rnd(100)<p;
 const has=(c,a)=>c.ability===a;
 
 function make(entry){
-  const[id,ab]=entry.split(':'),c=chars[id],max=c.stats[0]+75;
+  const[id,ab]=entry.split(':'),c=chars[id],max=Math.round((c.stats[0]+75)*(c.hpMul||1));
   return {...c,ability:ab||c.ability,intim:0,frozen:0,ev:0,ac:0,trap:0,chill:0,perish:0,tailwind:0,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0,form:null,stacks:0,opening:false,tired:false,voided:0,bored:0,infUsed:false,sub:(ab||c.ability)==='Fish-Man Instinct'?INSTINCTS[Math.floor(rnd(INSTINCTS.length))]:null,mastered:false};
 }
 function stat(c,k,skip){
@@ -14,7 +14,7 @@ function stat(c,k,skip){
   if(k==='spe'&&c.status&&has(c,'Adrenaline Rush'))v*=1.3;
   const devil=c.form==='devil'&&DEVILS[c.ability]===k;
   const big=c.form==='big'&&(k==='atk'||k==='spa'||k==='spe');
-  const titan=(c.form==='titan'&&TITANS[c.ability]===k)||devil||big;   // Titan form: this stat sits at the maximum, so a stage on it no longer counts
+  const titan=(c.form==='titan'&&TITANS[c.ability]===k)||devil||big||(c.allOut&&(k==='atk'||k==='spa'));   // Titan form: this stat sits at the maximum, so a stage on it no longer counts
   if(c.mod&&c.mod.stat===k&&!titan&&!(skip&&c.mod.stage>0)){const s=c.mod.stage;v*=s>0?(2+s)/2:2/(2-s);}
   if(k==='atk'&&c.status==='brn')v*=BURN_ATK;
   if(k==='spa'&&c.status==='seal')v*=SEAL_SPA;
@@ -34,6 +34,7 @@ const eff=(type,def)=>def.types.reduce((m,d)=>{const[s,w]=CHART[type];return m*(
 // Returns the actual direction of change (0 if blocked); Rival Fire/Pride Surge react to the foe lowering stats.
 function change(c,k,n,log,foe){
   if(has(c,'Twisted Fate'))n=-n;
+  if(n<0&&foe&&has(c,'Law of Equivalent Exchange'))return -n;
   if(n<0&&foe&&has(c,'Calm Flow')&&(k==='spa'||k==='spd'))return log(`${c.name}: Calm Flow prevents the drop.`),0;
   if(n<0&&foe){if(has(c,'Rival Fire'))setStage(c,'atk',1,log);if(has(c,'Pride Surge'))setStage(c,'spa',1,log);}
   return n;
@@ -50,7 +51,7 @@ function setStage(c,k,n,log){
 }
 function boost(c,k,n,log,foe){n=change(c,k,n,log,foe);if(!n)return;setStage(c,k,n,log);}
 function inflict(c,st,log){
-  if(c.status||c.hp<=0)return false;
+  if(c.status||c.hp<=0||c.boss)return false;
   if(has(c,'Unbroken Soul')&&(st==='fear'||st==='cnf'))return false;
   if(has(c,'Holy Vessel')&&['brn','psn','bld','seal'].includes(st))return false;
   if(has(c,'Snow Reindeer')&&(st==='frz'||st==='chl'))return false;
@@ -106,7 +107,8 @@ function instinct(c,log){if(c.hp>0&&has(c,'Ultra Instinct')&&!c.form){c.form='ul
 // Burn, Bleed and Seal damage is dealt only once per turn, in endTurn (not after moves).
 // Big Johnny pays 1/8 max HP after every attack that was actually used (hit, miss or blocked).
 function attack(a,d,i,log,b,side){
-  const big=a.form==='big';a.swung=false;use(a,d,i,log,b,side);
+  const big=a.form==='big';a.swung=false;const before=d.hp;use(a,d,i,log,b,side);
+  if(d!==a&&d.toll&&d.hp>0&&d.hp<before){log(`${d.name}'s Toll of Arrogance strikes back!`);hurt(a,(before-d.hp)*0.5,log);}
   if(big&&a.swung&&a.hp>0){log(`${a.name} is worn down by Big Johnny's power!`);hurt(a,a.max/8,log);}
 }
 const maxStage=(c,k,n,log)=>setStage(c,k,n-(c.mod&&c.mod.stat===k?c.mod.stage:0),log);
@@ -148,6 +150,12 @@ function use(a,d,i,log,b,side){
       return m;}}
   if(fx==='sale'){a.bored=Math.min(3,a.bored+1);log(`${a.name}: Boredom ${a.bored}/3.`);return heal(a,a.max/4,log),m;}
   if(fx==='mana'){const k=a.moves.indexOf('Bakuretsu Mahou');if(k>=0)a.pp[k]=Math.min(moves['Bakuretsu Mahou'].pp,a.pp[k]+1);log(`${a.name} recovers one Explosion.`);return heal(a,a.max/4,log),m;}
+  if(a.boss){
+    if(m.name==='Toll of Arrogance'){a.toll=false;return heal(a,a.max*0.25,log),m;}
+    if(fx==='gate'){const p=stat(d,'atk'),s=stat(d,'spa');if(p===s)log('Gate of Truth failed.');else maxStage(a,p>s?'def':'spd',3,log);return m;}
+    if(fx==='curious')return maxStage(a,'atk',3,log),a.allOut=true,log(`${a.name}'s SPA is maxed too!`),m;
+    if(fx==='king'){d.mod=null;log(`${d.name}'s stat changes are erased.`);return heal(a,a.max*0.2,log),m;}
+  }
   if(fx==='heal25')return heal(a,a.max*0.25,log),m;
   if(fx==='snap'){
     heal(a,a.max*0.1,log);
@@ -182,6 +190,10 @@ function use(a,d,i,log,b,side){
     return m;}
   if(d.hp<=0)return log('No target.'),m;
   if(d.shield)return log(`${d.name} blocks the attack with a shield.`),m;
+  if(a.boss&&(fx==='half'||fx==='erase')){
+    const before=d.hp;hurt(d,d.max*(fx==='half'?0.5:1),log);log(`Damage: ${before-d.hp}.`);
+    if(fx==='erase'){log(`${a.name} pays half of its HP for the erasure.`);hurt(a,a.max/2,log);}
+    return m;}
   if(m.cat==='X'){if(has(d,'Mirror Counter')){log('Mirror Counter reflects the move!');d=a;}
     const q=fx.match(/^(atk|def|spa|spd|spe|accu)-(\d)$/);
     if(q){if(q[1]==='accu')stage(d,'ac',-q[2],log,d!==a);else boost(d,q[1],-q[2],log,d!==a);}
@@ -191,7 +203,8 @@ function use(a,d,i,log,b,side){
       if(!inflict(d,'bld',log))log('It failed: the foe cannot be made to bleed.');
       else{log(`${a.name} gives everything to complete the mission!`);hurt(a,a.hp,log);}
     }
-    else if(fx==='void'){d.voided=2;log(`${d.name} is trapped in Unlimited Void and loses its next 2 moves!`);}
+    else if(fx==='void'&&!d.boss){d.voided=2;log(`${d.name} is trapped in Unlimited Void and loses its next 2 moves!`);}
+    else if(fx==='perish'&&d.boss)log(`${d.name} is immune to the Death Mark.`);
     else if(fx==='perish'){d.perish=3;log(`${d.name} is marked by Death Mark! Switch out before the third end-of-turn countdown.`);}
     else{   // a status: "psn" always, "seal50" with a 50% chance (Grasp Heart used to set the nameless status "seal50" here)
       const st=fx.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear|bln)(\d*)$/);
@@ -220,12 +233,13 @@ function use(a,d,i,log,b,side){
     let dmg;
     if(fx.startsWith('fix'))dmg=+fx.slice(3)*Math.max(0.8,Math.min(1.15,a.stats[phys?1:3]/100))*arenaBoost;
     else{
-      const A=stat(a,phys?'atk':'spa',has(d,'Poker Face'));let D=stat(d,phys?'def':'spd',has(a,'Poker Face'));
+      const A=stat(a,phys?'atk':'spa',has(d,'Poker Face'));let D=stat(d,phys?'def':'spd',has(a,'Poker Face')||has(a,'Absolute Erasure'));
       if(has(a,'Brute Impact'))D/=1.3;
       if(has(a,'Mastermind')&&d.acted)D/=1.3;
       if(has(a,'Weak Point'))D*=0.75;
       dmg=((DMGK*pw*A/D)/50+2)*e*arenaBoost*(0.85+rnd(0.15));
       if(a.types.includes(m.type))dmg*=STAB*(has(a,'Style Mastery')?1.25:1);
+      if(has(d,'Law of Equivalent Exchange'))dmg*=0.85;
       if(has(a,'Plot Armor'))dmg*=1.2;
       if(has(a,'Celestial Queen'))dmg*=1+0.1*(a.stacks||0);
       if(has(a,'Sea Karate Mastery')&&m.type==='Water')dmg*=1.2;
@@ -312,6 +326,7 @@ const left=s=>s.team.filter(c=>c.hp>0).length;
 const hpFrac=s=>s.team.reduce((t,c)=>t+c.hp/c.max,0);
 // Turn limit: more living characters wins, then more remaining HP%. Only a perfect tie is a draw.
 function tiebreak(b,log){
+  const boss=b.p.find(s=>s.team[0].boss);if(boss){log(`Turn limit reached! ${boss.name} is still standing and wins.`);return boss;}
   const [x,y]=b.p,lx=left(x),ly=left(y);
   log(`Turn limit reached! Alive: ${x.name} ${lx} - ${ly} ${y.name}.`);
   if(lx!==ly)return lx>ly?x:y;
@@ -328,6 +343,7 @@ async function step(b,onAction){
     log(`Turn ${b.turn}`);
     const acts=b.p.map((s,i)=>{const a=s.team[s.active],c=b.choice[i]||{kind:'move',i:fallback(a)};
       return {s,i,c,a,pr:c.kind==='switch'?SWITCH_PRIO:(c.i>=0?movePrio(a,moves[a.moves[c.i]]):0),spe:stat(a,'spe'),r:Math.random()};});
+    b.p.forEach((s,i)=>{const c=s.team[s.active];if(c.boss){const k=b.choice[i];c.toll=!!k&&k.kind==='move'&&c.moves[k.i]==='Toll of Arrogance';if(c.toll)log(`${c.name} takes the Toll stance.`);}});
     b.p.forEach(s=>s.team.forEach(c=>{c.acted=false;c.flinch=false;c.switched=false;}));
     acts.sort((p,q)=>q.pr-p.pr||(b.trickRoom>0?p.spe-q.spe:q.spe-p.spe)||p.r-q.r);
     for(const t of acts){
@@ -339,7 +355,7 @@ async function step(b,onAction){
     }
     b.p.forEach(s=>endTurn(s.team[s.active],log));
     // Countdown is checked after both actions; switching clears the mark before this point.
-    const marked=b.p.map((s,i)=>({s,i,c:s.team[s.active]})).filter(x=>x.c.hp>0&&x.c.perish>0)
+    const marked=b.p.map((s,i)=>({s,i,c:s.team[s.active]})).filter(x=>x.c.hp>0&&x.c.perish>0&&!x.c.boss)
       .sort((a,z)=>b.trickRoom>0?stat(a.c,'spe')-stat(z.c,'spe'):stat(z.c,'spe')-stat(a.c,'spe'));
     for(const m of marked){m.c.perish--;log(`${m.c.name}: Death Mark countdown ${m.c.perish}.`);if(m.c.perish===0){log(`${m.c.name} is claimed by the Death Mark!`);hurt(m.c,m.c.hp,log);}}
     if(b.arena&&--b.arena.turns<=0){log(`${b.arena.kind} Domain fades.`);b.arena=null;}
