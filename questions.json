@@ -1,0 +1,597 @@
+[
+  {
+    "question": "Which anime has the best power system?",
+    "options": [
+      {
+        "text": "Nen (Hunter x Hunter)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1337/99013.jpg"
+      },
+      {
+        "text": "Cursed Energy (Jujutsu Kaisen)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1171/109222.jpg"
+      },
+      {
+        "text": "Stands (JoJo)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/3/40409.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has a first episode that hooks you instantly?",
+    "options": [
+      {
+        "text": "Oshi no Ko",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1812/134736.jpg"
+      },
+      {
+        "text": "Death Note",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1079/138100.jpg"
+      },
+      {
+        "text": "The Promised Neverland",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1125/96929.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most wasted potential?",
+    "options": [
+      {
+        "text": "Tokyo Ghoul",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/64449.jpg"
+      },
+      {
+        "text": "The Promised Neverland",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1125/96929.jpg"
+      },
+      {
+        "text": "Seven Deadly Sins",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0wiIUK8algUihlvOyjdSAdFb-EETyBqbtURwh31Hp1Q&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime best shows that a side character can steal the whole show?",
+    "options": [
+      {
+        "text": "Bleach",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/3/40451.jpg"
+      },
+      {
+        "text": "Jujutsu Kaisen",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1171/109222.jpg"
+      },
+      {
+        "text": "My Hero Academia",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/78745.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which character has the best philosophy but the worst methods?",
+    "options": [
+      {
+        "text": "Pain",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1565/111305.jpg"
+      },
+      {
+        "text": "Light Yagami",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1079/138100.jpg"
+      },
+      {
+        "text": "Stain",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/78745.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most scenes that get better on a rewatch?",
+    "options": [
+      {
+        "text": "Steins;Gate",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/73199.jpg"
+      },
+      {
+        "text": "Monster",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/18793.jpg"
+      },
+      {
+        "text": "Odd Taxi",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1981/113348.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the best sense of mystery?",
+    "options": [
+      {
+        "text": "Made in Abyss",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/6/86733.jpg"
+      },
+      {
+        "text": "Shinsekai Yori",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7So_Dsdx5CJRWiHyqrQpqjMWaukkIdpo9EWYrxHIqSQ&s=10"
+      },
+      {
+        "text": "Heavenly Delusion",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2_w7zFZRnXniAjgoILnmGACC6NB2tFJXXutNYvNZl1g&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime gives the strongest feeling of progressing from weak to strong?",
+    "options": [
+      {
+        "text": "World Trigger",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfveggKu_K2hqNcyHR4XU-PkjUazjz0s3bdUVcxL0K2g&s=10"
+      },
+      {
+        "text": "Hajime no Ippo",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/4/86334.jpg"
+      },
+      {
+        "text": "Hunter x Hunter",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1337/99013.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime feels most like the author knew the ending from the start?",
+    "options": [
+      {
+        "text": "Fullmetal Alchemist: Brotherhood",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1223/96541.jpg"
+      },
+      {
+        "text": "Attack on Titan",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/47347.jpg"
+      },
+      {
+        "text": "Steins;Gate",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/73199.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which antagonist has the best ideology?",
+    "options": [
+      {
+        "text": "Meruem",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1337/99013.jpg"
+      },
+      {
+        "text": "Johan Liebert",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/18793.jpg"
+      },
+      {
+        "text": "Griffith",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSC9oxXntIo-6Q30TbGhHx_iVS_JCj3bFLPp3EbDSxmJA&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the best foreshadowing?",
+    "options": [
+      {
+        "text": "One Piece",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/6/73245.jpg"
+      },
+      {
+        "text": "Attack on Titan",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/47347.jpg"
+      },
+      {
+        "text": "Steins;Gate",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/73199.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most wasted side characters?",
+    "options": [
+      {
+        "text": "Naruto",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/13/17405.jpg"
+      },
+      {
+        "text": "My Hero Academia",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/78745.jpg"
+      },
+      {
+        "text": "Tokyo Revengers",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1764/126627.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the best tournament arc?",
+    "options": [
+      {
+        "text": "Yu Yu Hakusho",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQo7gY6o3LbUa4ap2lrV2VhcootpbXRtVGnRbBs9uxHsg&s=10"
+      },
+      {
+        "text": "Hunter x Hunter",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1337/99013.jpg"
+      },
+      {
+        "text": "Dragon Ball",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrgNV3Jc4MMOW50wm3eyIdFuMp7fNRRimmmd1eimxpUQ&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the best rivalry dynamic?",
+    "options": [
+      {
+        "text": "Naruto",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/13/17405.jpg"
+      },
+      {
+        "text": "Blue Lock",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1258/126929.jpg"
+      },
+      {
+        "text": "Haikyuu!!",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/7/76014.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which transformation changes the character the most?",
+    "options": [
+      {
+        "text": "Gon - Adult Form",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1337/99013.jpg"
+      },
+      {
+        "text": "Kaneki - Centipede",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/64449.jpg"
+      },
+      {
+        "text": "Eren - Founding Titan",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/47347.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the best system of intelligent fights?",
+    "options": [
+      {
+        "text": "World Trigger",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfveggKu_K2hqNcyHR4XU-PkjUazjz0s3bdUVcxL0K2g&s=10"
+      },
+      {
+        "text": "JoJo",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/3/40409.jpg"
+      },
+      {
+        "text": "Hunter x Hunter",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1337/99013.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most underrated arcs?",
+    "options": [
+      {
+        "text": "Bleach",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/3/40451.jpg"
+      },
+      {
+        "text": "One Piece",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/6/73245.jpg"
+      },
+      {
+        "text": "Naruto",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/13/17405.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the best moral dilemmas?",
+    "options": [
+      {
+        "text": "Death Note",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1079/138100.jpg"
+      },
+      {
+        "text": "Psycho-Pass",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/43399.jpg"
+      },
+      {
+        "text": "Code Geass",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/50331.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the best gradually revealed world-building?",
+    "options": [
+      {
+        "text": "Made in Abyss",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/6/86733.jpg"
+      },
+      {
+        "text": "One Piece",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/6/73245.jpg"
+      },
+      {
+        "text": "Shinsekai Yori",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7So_Dsdx5CJRWiHyqrQpqjMWaukkIdpo9EWYrxHIqSQ&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the best atmosphere?",
+    "options": [
+      {
+        "text": "Serial Experiments Lain",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQkAuqfJAcdy49JSH3b9lku4HtoE8QWpCf0PAhDwO-u3Q&s=10"
+      },
+      {
+        "text": "Ergo Proxy",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhPPDdLjJwVF-mHBQqLtAP2XdmPTzGNLzDzDYbaxDySQ&s=10"
+      },
+      {
+        "text": "Texhnolyze",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvpu8dXYZSRUnxr0gLwXRteOcc30YUh6odo0fRJXWPOw&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which protagonist is the most underrated?",
+    "options": [
+      {
+        "text": "Shinichi Izumi",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/3/73178.jpg"
+      },
+      {
+        "text": "Thorfinn",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1500/103005.jpg"
+      },
+      {
+        "text": "Reigen Arataka",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/8/80356.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the best foreshadowing through small details?",
+    "options": [
+      {
+        "text": "Odd Taxi",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1981/113348.jpg"
+      },
+      {
+        "text": "Monster",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/18793.jpg"
+      },
+      {
+        "text": "Attack on Titan",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/47347.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime best combines comedy with a serious story?",
+    "options": [
+      {
+        "text": "Gintama",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8Vc5vZWlyWXs4oRpcHdIPbwNEr4chIcLHPt7lM4zjEQ&s=10"
+      },
+      {
+        "text": "Mob Psycho 100",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/8/80356.jpg"
+      },
+      {
+        "text": "One Punch Man",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/12/76049.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the strongest emotional payoff?",
+    "options": [
+      {
+        "text": "Clannad: After Story",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1299/110774.jpg"
+      },
+      {
+        "text": "Violet Evergarden",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1795/95088.jpg"
+      },
+      {
+        "text": "To Your Eternity",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1987/117507.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most underrated fights?",
+    "options": [
+      {
+        "text": "World Trigger",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfveggKu_K2hqNcyHR4XU-PkjUazjz0s3bdUVcxL0K2g&s=10"
+      },
+      {
+        "text": "Yu Yu Hakusho",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQo7gY6o3LbUa4ap2lrV2VhcootpbXRtVGnRbBs9uxHsg&s=10"
+      },
+      {
+        "text": "Magi",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMRRTDdnnsU10jr-kkTLTu2PSBPk2CBZMD-KPnMSMZgA&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most underrated antagonists?",
+    "options": [
+      {
+        "text": "Black Lagoon",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/4/25596.jpg"
+      },
+      {
+        "text": "Psycho-Pass",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/43399.jpg"
+      },
+      {
+        "text": "Fate/Zero",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcReBzUT12ikCDzQHBbDpiMYnQDsz_RQiMVWLBzZAN5f7w&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most fans who don't understand its story?",
+    "options": [
+      {
+        "text": "Neon Genesis Evangelion",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1314/108941.jpg"
+      },
+      {
+        "text": "Attack on Titan",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/47347.jpg"
+      },
+      {
+        "text": "Fate Series",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcReBzUT12ikCDzQHBbDpiMYnQDsz_RQiMVWLBzZAN5f7w&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the best sense of mystery and paranoia?",
+    "options": [
+      {
+        "text": "Perfect Blue",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFMJ_BJMOilFv_JNuhH1C2THT9FFReRN6eGMLocSSnpg&s=10"
+      },
+      {
+        "text": "Paranoia Agent",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTL9OgMTYMsHhDIh73g5b9ZOKV557m4-sh_kM7RfV-LQg&s=10"
+      },
+      {
+        "text": "Serial Experiments Lain",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQkAuqfJAcdy49JSH3b9lku4HtoE8QWpCf0PAhDwO-u3Q&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the best battle of wits between smart characters?",
+    "options": [
+      {
+        "text": "Death Note",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1079/138100.jpg"
+      },
+      {
+        "text": "Code Geass",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/50331.jpg"
+      },
+      {
+        "text": "Classroom of the Elite",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/86830.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime character is the most terrifying villain?",
+    "options": [
+      {
+        "text": "Johan Liebert",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/18793.jpg"
+      },
+      {
+        "text": "Meruem",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1337/99013.jpg"
+      },
+      {
+        "text": "Makima",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuNZoJ_3kPxCAzse0uH97iOIwyUCm4J1YocKGHifNYew&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most satisfying ending?",
+    "options": [
+      {
+        "text": "Fullmetal Alchemist: Brotherhood",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1223/96541.jpg"
+      },
+      {
+        "text": "Code Geass",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/50331.jpg"
+      },
+      {
+        "text": "Cowboy Bebop",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAoyH6B2pZvazLtOLIohVFh4kjoYWvZ-89JU0DDdAFqQ&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most iconic soundtrack?",
+    "options": [
+      {
+        "text": "Cowboy Bebop",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAoyH6B2pZvazLtOLIohVFh4kjoYWvZ-89JU0DDdAFqQ&s=10"
+      },
+      {
+        "text": "Attack on Titan",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/47347.jpg"
+      },
+      {
+        "text": "Samurai Champloo",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2EPmWkqYPPJtxl-FTcPnO-XF3xECC6grkPQnUvL9PFQ&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime would you show first to someone who has never watched anime?",
+    "options": [
+      {
+        "text": "Death Note",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1079/138100.jpg"
+      },
+      {
+        "text": "Fullmetal Alchemist: Brotherhood",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1223/96541.jpg"
+      },
+      {
+        "text": "Demon Slayer",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQabrd-czHvwPNzJag68yrm-_5E6KViJrWK23SEHCd9Tg&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most impressive fight animation?",
+    "options": [
+      {
+        "text": "Demon Slayer",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQabrd-czHvwPNzJag68yrm-_5E6KViJrWK23SEHCd9Tg&s=10"
+      },
+      {
+        "text": "Jujutsu Kaisen",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1171/109222.jpg"
+      },
+      {
+        "text": "Mob Psycho 100",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/8/80356.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most memorable friendship?",
+    "options": [
+      {
+        "text": "Hunter x Hunter",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1337/99013.jpg"
+      },
+      {
+        "text": "One Piece",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/6/73245.jpg"
+      },
+      {
+        "text": "Frieren: Beyond Journey's End",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQDs7qyUIaCRaCevTvMj4ieISpD1KNazMg5RByQglBPQg&s=10"
+      }
+    ]
+  }
+]
