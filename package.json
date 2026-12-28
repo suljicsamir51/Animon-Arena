@@ -1,1 +1,31 @@
-{"name":"anime-crowd-guess","version":"1.0.0","main":"server.js","scripts":{"start":"node server.js"},"engines":{"node":">=18"},"dependencies":{"qrcode":"^1.5.4","express":"^4.21.2","socket.io":"^4.8.1"}}
+{
+  "name": "animon",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node src/validate-data.js",
+    "images": "node src/images.js",
+    "sim": "node tools/sim.js",
+    "test": "node tests/test.js && node tests/test-status.js && node tests/test-moves.js && node tests/test-flinch.js && node tests/test-spy.js && node tests/test-forms.js && node tests/test-search.js && node tests/test-icons.js && node tests/test-ratelimit.js && node tests/test-server.js && node tests/test-tournament.js && node tests/test-bot.js && node tests/test-tbhx.js && node tests/test-boss.js",
+    "test:bot": "node tests/test-bot.js && node tests/test-tbhx.js && node tests/test-boss.js",
+    "sim:bot": "node tools/botsim.js",
+    "test:tournament": "node tests/test-tournament.js",
+    "test:engine": "node tests/test.js",
+    "test:status": "node tests/test-status.js",
+    "test:moves": "node tests/test-moves.js",
+    "test:ratelimit": "node tests/test-ratelimit.js",
+    "test:server": "node tests/test-server.js",
+    "test:flinch": "node tests/test-flinch.js",
+    "test:search": "node tests/test-search.js",
+    "test:icons": "node tests/test-icons.js",
+    "test:spy": "node tests/test-spy.js",
+    "test:forms": "node tests/test-forms.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
