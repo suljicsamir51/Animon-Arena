@@ -132,7 +132,7 @@ const STATUS_FX=/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear|bln)\d*$/;
 function useless(v,k){
   const a=act(v,0),d=act(v,1),m=moves[a.moves[k]],fx=m.fx.split(' ')[0];
   if(fx==='talk'||fx==='snore')return a.status!=='slp';
-  if(fx==='sacko')return hp>0.35;   // self-KO move: only worth it when nearly down
+  if(fx==='sacko')return a.hp/a.max>0.35;   // self-KO move: only worth it when nearly down
   if(m.cat!=='X')return m.cat==='S'&&E.has(d,'Anti-Magic');
   const st=fx.match(STATUS_FX),hp=a.hp/a.max,mir=E.has(d,'Mirror Counter');
   if(st)return mir||!!d.status||immune(d,st[1]);

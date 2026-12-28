@@ -77,12 +77,22 @@ function heal(c,n,log,shared){if(c.hp<=0)return;const h=Math.min(c.max-c.hp,Math
   if(!shared&&has(c,'Nakama Bond')&&c.team){const m=c.team.filter(x=>x!==c&&x.hp>0&&x.hp<x.max).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(m)heal(m,h/4,log,true);}}}
 const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Spirit Ward'))hurt(c,d,log);};
 
+// Indirect damage that is written to the battle log, so the player can see where the HP went.
+function strike(c,n,why,log){
+  if(c.hp<=0)return;
+  if(has(c,'Spirit Ward'))return log(`${c.name}'s Spirit Ward blocks the damage (${why}).`);
+  log(`${c.name} loses ${Math.min(c.hp,Math.max(1,Math.floor(n)))} HP (${why}).`);hurt(c,n,log);
+}
+// Retaliation abilities of the target d against the attacker a. Used by normal attacks, boss attacks and the Toll counter.
+const finalCurse=(a,d,log)=>{if(!d.hp&&has(d,'Final Curse'))strike(a,a.max/4,`${d.name}'s Final Curse`,log);};
+function mirrorTrap(a,d,dealt,log){if(dealt>0&&has(d,'Mirror Trap')&&!d.sprung&&a.hp>0){d.sprung=true;strike(a,a.max/6,`${d.name}'s Mirror Trap`,log);}}
+
 function enter(side,i,foe,log,quiet){
   const old=side.team[side.active];
   if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.ward=old.shield=old.prot=old.sprung=old.flinch=false;old.intim=0;old.stacks=0;old.tired=old.infUsed=false;old.voided=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
   side.active=i;const c=side.team[i];c.guard=true;c.opening=true;c.flinch=false;c.switched=true;log(`${side.name} sends out ${c.name}.`);
   if(c.sub&&!c.subShown){c.subShown=true;log(`${c.name}'s Fish-Man Instinct awakens: ${c.sub}!`);}
-  if(side.sand&&c.hp>0){log(`${c.name} is hit by the Sandstorm of Grain!`);indirect(c,c.max/8,log);}
+  if(side.sand&&c.hp>0){log(`${c.name} is hit by the Sandstorm of Grain!`);strike(c,c.max/8,'Sandstorm',log);}
   if(!quiet)entry(side,foe,log);
 }
 // On-entry abilities. Called right after a normal switch, and after BOTH sides are in place at battle start / double replacement,
@@ -108,7 +118,7 @@ function instinct(c,log){if(c.hp>0&&has(c,'Ultra Instinct')&&!c.form){c.form='ul
 // Big Johnny pays 1/8 max HP after every attack that was actually used (hit, miss or blocked).
 function attack(a,d,i,log,b,side){
   const big=a.form==='big';a.swung=false;const before=d.hp;use(a,d,i,log,b,side);
-  if(d!==a&&d.toll&&d.hp>0&&d.hp<before){log(`${d.name}'s Toll of Arrogance strikes back!`);hurt(a,(before-d.hp)*0.5,log);}
+  if(d!==a&&d.toll&&d.hp>0&&d.hp<before){log(`${d.name}'s Toll of Arrogance strikes back!`);hurt(a,(before-d.hp)*0.5,log);finalCurse(d,a,log);}
   if(big&&a.swung&&a.hp>0){log(`${a.name} is worn down by Big Johnny's power!`);hurt(a,a.max/8,log);}
 }
 const maxStage=(c,k,n,log)=>setStage(c,k,n-(c.mod&&c.mod.stat===k?c.mod.stage:0),log);
@@ -192,6 +202,7 @@ function use(a,d,i,log,b,side){
   if(d.shield)return log(`${d.name} blocks the attack with a shield.`),m;
   if(a.boss&&(fx==='half'||fx==='erase')){
     const before=d.hp;hurt(d,d.max*(fx==='half'?0.5:1),log);log(`Damage: ${before-d.hp}.`);
+    mirrorTrap(a,d,before-d.hp,log);finalCurse(a,d,log);
     if(fx==='erase'){log(`${a.name} pays half of its HP for the erasure.`);hurt(a,a.max/2,log);}
     return m;}
   if(m.cat==='X'){if(has(d,'Mirror Counter')){log('Mirror Counter reflects the move!');d=a;}
@@ -272,7 +283,7 @@ function use(a,d,i,log,b,side){
   if(fx==='pr1ward'&&a.hp>0){a.ward=true;log(`${a.name} raises a Refraction Guard!`);}
   if(trace.length>1&&b)b.trace={t:d,hp:trace,snap};
   if(d.hp&&total&&has(d,'Mimic Essence'))d.types=[m.type];
-  if(total>0&&has(d,'Mirror Trap')&&!d.sprung&&a.hp>0){d.sprung=true;log(`${d.name}'s Mirror Trap reflects the attack!`);indirect(a,a.max/6,log);}
+  mirrorTrap(a,d,total,log);
   if(hits>1)log(`Hits: ${n}.`);
   if(arenaBoost>1)log(`${m.type} is empowered by the ${b.arena.kind} Domain!`);
   if(!fx.startsWith('fix')&&e>1)log('Super effective!');
@@ -298,9 +309,9 @@ function use(a,d,i,log,b,side){
   if(has(a,'Prominence Burn')&&m.type==='Fire'&&d.hp>0&&!d.status&&!has(a,'Brute Impact')&&chance(30))inflict(d,'brn',log);
   const db=fx.match(/^(atk|def|spa|spd|spe)-(\d):(\d+)/);
   if(db&&d.hp>0&&!has(a,'Brute Impact')&&proc(+db[3]))boost(d,db[1],-db[2],log,true);
-  if(!d.hp){if(has(a,'Bloodlust'))boost(a,'atk',1,log);if(has(a,'Reclaimed Body'))heal(a,a.max/4,log);if(has(a,'Rising Spirit'))boost(a,'spe',1,log);if(has(d,'Final Curse'))indirect(a,a.max/4,log);}
+  if(!d.hp){if(has(a,'Bloodlust'))boost(a,'atk',1,log);if(has(a,'Reclaimed Body'))heal(a,a.max/4,log);if(has(a,'Rising Spirit'))boost(a,'spe',1,log);finalCurse(a,d,log);}
   const rc=fx.match(/^recoil(\d+)$/);   // recoil: a share of the damage actually dealt comes back (indirect damage, so Spirit Ward blocks it)
-  if(rc&&total>0&&a.hp>0){log(`${a.name} is hurt by recoil!`);indirect(a,total*rc[1]/100,log);}
+  if(rc&&total>0&&a.hp>0)strike(a,total*rc[1]/100,'recoil',log);
   // Shadow Neck Bind: the user gives up all its HP once the attack has landed (a miss or a shield costs nothing)
   if(fx==='sacko'&&a.hp>0){log(`${a.name} gives everything to the Shadow Neck Bind!`);hurt(a,a.hp,log);}
   return m;
@@ -308,12 +319,12 @@ function use(a,d,i,log,b,side){
 
 function endTurn(c,log){
   if(c.hp<=0)return;
-  if(c.status==='psn'){c.tox=Math.min(TOX_CAP,c.tox+1);indirect(c,c.max*c.tox/16,log);}
-  if(c.status==='bld'||c.status==='seal'||c.status==='brn')indirect(c,c.max/DOT,log);   // Burn, Bleed, Seal: 1/16 max HP at the end of every turn
+  if(c.status==='psn'){c.tox=Math.min(TOX_CAP,c.tox+1);strike(c,c.max*c.tox/16,NAMES.psn,log);}
+  if(c.status==='bld'||c.status==='seal'||c.status==='brn')strike(c,c.max/DOT,NAMES[c.status],log);   // Burn, Bleed, Seal: 1/16 max HP at the end of every turn
   if(c.hp>0&&has(c,'Hollow Rebirth'))heal(c,c.max/16,log);
   c.flinch=false;
   if(c.intim>0)c.intim--;
-  if(c.trap>0){c.trap--;indirect(c,c.max/16,log);}
+  if(c.trap>0){c.trap--;strike(c,c.max/16,'trap',log);}
   if(c.status==='chl'&&--c.chill<=0){c.status=null;log(`${c.name} warmed up.`);}
   c.shield=false;
   if(c.hp>0&&has(c,'Chaos Heart')&&!c.mod)setStage(c,Object.keys(IDX)[Math.floor(rnd(5))],1,log);

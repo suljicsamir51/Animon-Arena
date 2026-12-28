@@ -354,7 +354,7 @@ const RULES=[   // [pattern, CSS class, icon in /icons/log/]
   [/^Missed!|^No effect|^No target|failed/,'miss','miss'],
   [/^Damage: \d+/,'dmgn','damage'],[/^Hits: \d+/,'dmgn','multi-hit'],
   [/restores \d+ HP|thawed out|wakes up/,'heal','heal'],
-  [/afflicted with|is frozen|is paralyzed|fast asleep|frostbitten|hurt itself|Mirror Trap|Death Mark|is trapped|hit by the Sandstorm|Fear|ATK -25%/,'stat','status-afflicted'],
+  [/afflicted with|is frozen|is paralyzed|fast asleep|frostbitten|hurt itself|Mirror Trap|Final Curse|loses \d+ HP|Death Mark|is trapped|hit by the Sandstorm|Fear|ATK -25%/,'stat','status-afflicted'],
   [/: (ATK|DEF|SPA|SPD|SPE|Evasion|Accuracy) [+-]?\d|replaced|Calm Flow/,'stat','stat-change'],
   [/Domain|Arena|Sky Current|Time Cage|empowered/,'field','field'],
   [/sends out|Tactical Retreat/,'sys','switch'],
