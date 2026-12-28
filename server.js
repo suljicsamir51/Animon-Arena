@@ -1,405 +1,136 @@
-const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
-const {CHART,moves,chars,INFO,TITANS,DEVILS,DEVIL_MOVES}=require('./src/data');
-const images=require('./src/images');
-const E=require('./src/engine');
-const Bot=require('./src/bot');
-function bossFoe(id){
-  const ws={name:chars[id].name,boss:id,team:[id],readyState:1,send(raw){const m=JSON.parse(raw);if(m.t!=='state'||m.result||!m.need||!ws.b)return;
-    const b=ws.b;setTimeout(()=>{if(b===ws.b&&!b.over)choose(ws,{...Boss.choose(b),turn:b.turn});},600);}};
-  return ws;
+const express=require('express'),http=require('http'),path=require('path'),crypto=require('crypto');
+const app=express(),srv=http.createServer(app),io=require('socket.io')(srv,{maxHttpBufferSize:1e4});
+const QR=require('qrcode');app.set('trust proxy',1);
+app.get('/qr/:code',async(req,res)=>{const c=String(req.params.code);if(!/^[0-9A-F]{6}$/.test(c))return res.sendStatus(400);
+  res.type('svg').send(await QR.toString(`${req.protocol}://${req.get('host')}/?room=${c}`,{type:'svg',margin:2}));});
+app.use(express.static(path.join(__dirname,'public')));
+const Q=require('./questions.json').map((q,id)=>({id,q:q.question,category:q.category||'',options:q.options.map(o=>({name:o.text,image:o.imageUrl}))}));
+app.get('/categories',(_,res)=>res.json([...new Set(Q.map(q=>q.category).filter(Boolean))]));
+const rooms=new Map(),token=()=>crypto.randomBytes(16).toString('hex');
+const int=(v,a,b,d)=>Number.isFinite(+v)?Math.min(b,Math.max(a,Math.round(+v))):d;
+const txt=v=>String(v??'').trim().slice(0,24);
+function settings(s={},old){
+  const d=old||{name:'Anime night',max:50,rounds:10,time:30,points:1,late:true,list:true,auto:false,count:true,reconnect:true,categories:[]};
+  const b=k=>typeof s[k]==='boolean'?s[k]:d[k];
+  return {name:txt(s.name)||d.name,max:int(s.max,1,100,d.max),rounds:int(s.rounds,1,50,d.rounds),time:int(s.time,5,180,d.time),points:int(s.points,1,100,d.points),
+    late:b('late'),list:b('list'),auto:b('auto'),count:b('count'),reconnect:b('reconnect'),
+    categories:Array.isArray(s.categories)?s.categories.filter(c=>Q.some(q=>q.category===c)):d.categories};
 }
-const crypto=require('crypto'),zlib=require('zlib');
-const RL=require('./src/ratelimit');
-const Tour=require('./src/tournament');
-const GRACE=60000,TOUR_GRACE=+process.env.TOUR_GRACE_MS||120000,tlive=new Map();   // tlive: tournament battles (watchable only by that tournament)
-// Fail fast: a typo in data.js stops the server (and the Render deploy) here, not in the middle of a match.
-if(!require('./src/validate-data').assertData(require('./src/data')))process.exit(1);
-const Boss=require('./src/boss');
-const BOOT=crypto.randomUUID().slice(0,8); // changes on every start; clients use it to notice a restart
-const {make,eff,enter,left,step,rnd}=E;
-const TURN_MS=+process.env.TURN_MS||60000;
-const MAX_AFK=3; // consecutive missed turns (60 s each) before a player forfeits
-function validate(t){
-  if(!Array.isArray(t)||t.length!==5)return 'A team must have exactly 5 characters.';
-  if(new Set(t.map(x=>String(x).split(':')[0])).size!==5)return 'The same character cannot appear twice.';
-  if(new Set(t.map(x=>chars[String(x).split(':')[0]]?.name?.toLowerCase())).size!==5)return 'The same character cannot appear twice (duplicate name).';
-  const bad=t.find(id=>{if(typeof id!=='string')return true;const[k,ab]=id.split(':');return !Object.hasOwn(chars,k)||chars[k].boss||(ab!==undefined&&!chars[k].abilities.includes(ab));});
-  return bad===undefined?null:'Unknown character on team.';
+const awards=require('./awards');
+const stats=()=>({score:0,correct:0,wrong:0});
+function view(r,p){
+  const admin=!p,show=r.phase==='results';
+  return {admin,code:r.code,host:r.host,phase:r.phase,paused:r.paused,adminOnline:!!r.adminSid,s:r.s,round:r.round,q:r.phase==='lobby'||r.phase==='finished'?null:r.q,
+    left:r.paused?r.left:Math.max(0,r.ends-Date.now()),stats:r.stats,note:r.note,
+    total:r.players.size,online:[...r.players.values()].filter(x=>x.sid).length,
+    voted:admin?r.votes.size:undefined,myVote:p?r.votes.get(p.token):undefined,
+    awards:r.phase==='finished'?r.awards:null,
+    result:show?{...r.result,votes:r.s.count?r.votes.size:null}:null,
+    players:admin||r.s.list?[...r.players.values()].map(x=>({id:x.id,name:x.name,on:!!x.sid})):null,
+    blocked:admin?[...r.blocked].map(([id,v])=>({id,...v})):undefined};
 }
-const send=(ws,o)=>ws.readyState===1&&ws.send(JSON.stringify(o));
-// Computer opponent (see src/bot.js). It gets one memory per match and only ever sees what a player sees.
-function bot(level='easy'){
-  const mem=Bot.newMemory();
-  const ws={name:'Bot',level,team:Bot.team(level),readyState:1,send(raw){const m=JSON.parse(raw);if(m.t!=='state'||m.result||!ws.b)return;
-    if(level!=='easy')Bot.observe(ws.b,ws.i,mem);
-    if(!m.need)return;
-    const b=ws.b;
-    setTimeout(async()=>{if(b!==ws.b||b.over)return;const c=await Bot.choose(b,ws.i,level,mem);if(b===ws.b&&!b.over)choose(ws,c);},400);}};
-  return ws;
+const sendAdmin=r=>r.adminSid&&io.to(r.adminSid).emit('state',view(r));
+const sendP=(r,p)=>p.sid&&io.to(p.sid).emit('state',view(r,p));
+function sync(r){sendAdmin(r);r.players.forEach(p=>sendP(r,p));}
+function timer(r,ms,fn){clearTimeout(r.timer);r.left=ms;r.ends=Date.now()+ms;r.fn=fn;r.timer=setTimeout(fn,ms);}
+function stop(r){clearTimeout(r.timer);r.fn=null;r.ends=0;r.left=0;}
+function pick(r){
+  const all=Q.filter(q=>!r.s.categories.length||r.s.categories.includes(q.category));
+  let pool=all.filter(q=>!r.used.has(q.id));
+  if(!pool.length){all.forEach(q=>r.used.delete(q.id));pool=all.filter(q=>!r.q||q.id!==r.q.id);if(!pool.length)pool=all;r.note='All questions in these categories have been played, so they are starting over.';}
+  const q=pool[crypto.randomInt(pool.length)];r.used.add(q.id);return q;
 }
-const rooms=new Map();let waiting=null;
+function vote(r){r.votes.clear();r.times=new Map();r.result=null;r.phase='voting';r.paused=false;timer(r,r.s.time*1000,()=>close(r));}
+function next(r){
+  if(r.round>=r.s.rounds){finish(r);return sync(r);}
+  r.note='';r.q=pick(r);r.round++;vote(r);sync(r);
+}
+function close(r){stop(r);r.phase='guessing';sync(r);}
+function reveal(r,g){
+  const counts=[0,0,0];r.votes.forEach(v=>counts[v]++);
+  const top=Math.max(...counts),winners=top?[0,1,2].filter(i=>counts[i]===top):[];
+  const ok=winners.includes(g);
+  if(winners.length){r.stats[ok?'correct':'wrong']++;if(ok)r.stats.score+=r.s.points;}
+  r.hist.push({counts,winners,guess:g,votes:[...r.votes].map(([t,v])=>({t,v,at:r.times.get(t)}))});
+  r.result={counts,winners,guess:g,ok};r.phase='results';
+  if(r.s.auto)timer(r,12000,()=>next(r));
+  sync(r);
+}
+function finish(r){stop(r);r.paused=false;r.phase='finished';r.awards=awards(r.players,r.hist);}
+function reset(r){r.hist=[];stop(r);r.phase='lobby';r.paused=false;r.round=0;r.stats=stats();r.votes.clear();r.result=null;r.note='';}
+function destroy(r){stop(r);rooms.delete(r.code);io.to(r.code).emit('gone','The room was closed.');io.in(r.code).socketsLeave(r.code);}
 
-// ---- spectators ----
-// A "slot" is a running match that can be watched, or an open room that allows spectators (reserved for its match).
-const live=new Map(),MAX_SPEC=10,MAX_WATCHERS=50;
-const specSlots=except=>live.size+[...rooms.values()].filter(h=>h.spec&&h!==except).length;
-const fieldOf=b=>b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null;
-// spectators get public information only: never the bench, moves or PP of either player
-const sides=(b,tr,hp)=>b.p.map(s=>{const f=s.team[s.active];return {name:s.name,left:left(s),c:pub(tr&&s.team.includes(tr.t)?{...tr.t,...tr.snap,hp}:f)};});
-function specMsg(b,log,full){return {t:'spec',id:b.id,full,turn:b.turn,log,field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind,sand:b.p.map(x=>x.sand||0),p:sides(b),result:b.result||null,ms:b.over?0:Math.max(0,b.deadline-Date.now()),tot:TURN_MS};}
-function unwatch(ws){const b=live.get(ws.watch)||tlive.get(ws.watch);if(b)b.watchers.delete(ws);ws.watch=null;}
-function watch(ws,id){
-  const tb=tlive.get(id),b=live.get(id)||(tb&&ws.tour&&ws.tour.code===tb.tm.code?tb:null);
-  if(!b){send(ws,{t:'specEnd',msg:'That match has already ended.'});return false;}
-  if(b.watchers.size>=MAX_WATCHERS&&!b.watchers.has(ws)){send(ws,{t:'specEnd',msg:'That match already has the maximum number of spectators.'});return false;}
-  ws.watch=id;b.watchers.add(ws);send(ws,specMsg(b,b.hist,true));return true;
-}
-
-function timeout(b){
-  if(b.over)return;
-  const miss=b.need.map((n,i)=>n?i:-1).filter(i=>i>=0);
-  for(const i of miss){
-    b.afk[i]++;
-    const s=b.p[i];
-    if(b.afk[i]>=MAX_AFK){
-      send(s.ws,{t:'info',msg:`You missed ${MAX_AFK} turns in a row and forfeited the match.`});
-      b.forfeit=true;return finish(b,[`${s.name} was inactive for ${MAX_AFK} turns in a row and forfeits the match.`],b.p[1-i]);
-    }
-    send(s.ws,{t:'info',msg:`You missed a turn (${b.afk[i]}/${MAX_AFK}). A move was picked for you. ${MAX_AFK} missed turns in a row = forfeit.`});
-  }
-  miss.forEach(i=>{if(b.over||!b.need[i])return;const s=b.p[i],a=s.team[s.active];
-    if(a.hp<=0)choose(s.ws,{kind:'switch',i:s.team.findIndex(c=>c.hp>0)},true);
-    else choose(s.ws,{kind:'move',i:E.fallback(a)},true);});
-}
-const pub=f=>({id:f.id,name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish,intim:f.intim,form:f.form,tired:f.tired,voided:f.voided,bored:f.bored,stacks:f.stacks,sub:f.sub,trap:f.trap});
-function state(b,logs,result,skip){
-  clearTimeout(b.timer);b.deadline=result?0:Date.now()+TURN_MS;if(!result)b.timer=setTimeout(()=>timeout(b),TURN_MS);
-  b.hist.push(...logs);
-  if(result)b.result=result==='draw'?'Draw.':result.name+' wins!';
-  for(const w of b.watchers)send(w,specMsg(b,logs,false));
-  if(b.spec)pushLobby();
-  b.p.forEach((s,i)=>{
-    if(s.ws===skip)return;
-    const o=b.p[1-i],f=o.team[o.active];
-    send(s.ws,{t:'state',turn:b.turn,log:logs,field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,trickRoom:b.trickRoom,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],sand:s.sand||0,foeSand:o.sand||0,result:result?(result==='draw'?'Draw.':result===s?'Victory!':'Defeat.'):null,
-      need:b.need[i],ms:result?0:TURN_MS,tot:TURN_MS,you:{active:s.active,team:s.team},
-      foe:{name:o.name,left:left(o),total:o.team.length,c:pub(f)}});
+io.on('connection',sock=>{
+  let hits=0,since=Date.now(),me=null;
+  sock.use((_,n)=>{if(Date.now()-since>1000){since=Date.now();hits=0;}if(++hits<=15)n();});
+  const on=(e,f)=>sock.on(e,(d,cb)=>{const reply=typeof cb==='function'?cb:()=>{};try{f(d||{},reply);}catch(x){console.error(x);reply({error:'Server error'});}});
+  const attach=(r,p,cb)=>{
+    const sid=p?p.sid:r.adminSid;
+    if(sid&&sid!==sock.id){io.to(sid).emit('gone','Opened in another tab.');io.sockets.sockets.get(sid)?.leave(r.code);}
+    if(p)p.sid=sock.id;else r.adminSid=sock.id;
+    me={r,p};sock.join(r.code);r.seen=Date.now();
+    cb({ok:true,code:r.code,token:p?p.token:r.token,admin:!p});sync(r);
+  };
+  on('create',(d,cb)=>{
+    if(rooms.size>=200)return cb({error:'Server is full.'});
+    let code;do code=crypto.randomBytes(3).toString('hex').toUpperCase();while(rooms.has(code));
+    const r={code,token:token(),host:txt(d.host)||'Streamer',s:settings(d.settings),players:new Map(),blocked:new Map(),used:new Set(),votes:new Map(),phase:'lobby',round:0,stats:stats(),hist:[],times:new Map(),q:null,ends:0,left:0};
+    rooms.set(code,r);attach(r,null,cb);
   });
-}
-function start(x,y,wanted,tm){
-  const spec=!!wanted&&specSlots()<MAX_SPEC;
-  x.lastSpec=y.lastSpec=!!wanted;
-  x.opp=y;y.opp=x;x.again=y.again=false;
-  const p=[x,y].map(ws=>({ws,name:ws.name,team:ws.team.map(make),active:0}));
-  p.forEach(s=>s.team.forEach(c=>Object.defineProperty(c,'team',{value:s.team})));
-  const b={p,turn:1,afk:[0,0],need:[true,true],choice:[null,null],forced:false,over:false,arena:null,trickRoom:0,tailwind:[0,0],id:crypto.randomUUID().slice(0,8),spec,hist:[],watchers:new Set()};
-  if(spec)live.set(b.id,b);
-  if(tm){b.tm=tm;tlive.set(b.id,b);}
-  const logs=[],log=m=>logs.push(m);
-  p.forEach((s,i)=>{s.ws.b=b;s.ws.i=i;});
-  E.begin(b,log);
-  state(b,logs);
-  if(wanted)for(const s of p)send(s.ws,{t:'info',msg:spec?'Spectators can watch this match.':`Spectator limit reached (${MAX_SPEC}/${MAX_SPEC}). This match is private.`});
-  return b.id;
-}
-function finish(b,logs,winner,skip){
-  b.over=true;const listed=live.delete(b.id);   // frees the slot
-  state(b,logs,winner,skip);b.p.forEach(s=>s.ws.b=null);
-  b.watchers.forEach(w=>w.watch=null);b.watchers.clear();
-  if(listed)pushLobby();
-  if(b.tm){
-    tlive.delete(b.id);b.p.forEach(s=>s.ws.opp=null);
-    b.tm.done(b.p.indexOf(winner),b.turn,b.p.map(s=>s.team.reduce((a,c)=>a+Math.max(0,c.hp),0)),!!b.forfeit);
-  }
-}
-function choose(ws,c,auto){
-  const b=ws.b;if(!b||b.over)return;
-  const i=ws.i,s=b.p[i],a=s.team[s.active];
-  if(!b.need[i]||!c||typeof c!=='object'||!Number.isInteger(c.i)||c.i<-1||c.i>4)return;
-  if(c.kind!=='switch'&&c.kind!=='move')return;
-  if(c.kind==='switch'){if(a.hp>0&&a.trap>0)return;if(!s.team[c.i]||c.i===s.active||s.team[c.i].hp<=0)return;}
-  else{
-    if(b.forced||c.kind!=='move')return;
-    // Last Stand (-1) is the only legal move when nothing is usable: no PP left, or only status moves while frostbitten
-    const ok=E.usable(a);
-    if(!ok.length)c.i=-1;else if(!ok.includes(c.i))return;
-  }
-  if(!auto)b.afk[i]=0;
-  b.choice[i]={kind:c.kind,i:c.i};b.need[i]=false;
-  if(b.need.some(Boolean))return send(ws,{t:'wait'});
-  resolve(b);
-}
-const pause=ms=>new Promise(r=>setTimeout(r,ms));
-const HIT_MS=520;   // pause between the single hits of a multi-hit move
-// tr (optional): one hit of a multi-hit move; the target is shown with the HP it had after that hit
-function broadcastHP(b,tr,hp){b.p.forEach((s,i)=>{const o=b.p[1-i];
-  let you=s.team[s.active],foe=pub(o.team[o.active]);
-  if(tr&&s.team.includes(tr.t))you={...tr.t,...tr.snap,hp};
-  else if(tr&&o.team.includes(tr.t))foe=pub({...tr.t,...tr.snap,hp});
-  send(s.ws,{t:'anim',field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],sand:s.sand||0,foeSand:o.sand||0,you,foe:{name:o.name,left:left(o),total:o.team.length,c:foe}});});
-  for(const w of b.watchers)send(w,{t:'specAnim',id:b.id,field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind,sand:b.p.map(x=>x.sand||0),p:sides(b,tr,hp)});}
-async function resolve(b){
-  clearTimeout(b.timer);
-  let r;
-  try{
-    r=await step(b,async(logs,tr)=>{
-      const multi=tr&&tr.hp.length>1;
-      if(multi)for(let k=0;k<tr.hp.length-1;k++){broadcastHP(b,tr,tr.hp[k]);await pause(HIT_MS);if(b.over)return true;}   // hit 1, 2, ... one at a time
-      broadcastHP(b);await pause(multi?HIT_MS+500:1100);return b.over;});
-  }catch(e){
-    // Safety net: an unexpected engine error ends the match cleanly instead of freezing both players.
-    console.error('resolve error:',e);
-    if(!b.over)finish(b,['An internal error ended this match. Sorry! Start a new one.'],'draw');
-    return;
-  }
-  if(!r||b.over)return; // the match was left while the animation ran
-  if(r.winner)return finish(b,r.logs,r.winner);
-  state(b,r.logs);
-}
-function player(sock){
-  return {sock,token:require('crypto').randomUUID(),get readyState(){return this.sock?this.sock.readyState:3},
-    send(raw){if(raw.startsWith('{"t":"state"'))this.last=raw;if(this.readyState===1)this.sock.send(raw);}};
-}
-const sessions=new Map();
-const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',ROOM_TTL=15*60000,MAX_ROOMS=500;
-const cleanName=n=>String(n||'').replace(/[\u0000-\u001f<>&"'`]/g,'').trim().slice(0,20)||'Player';
-const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
-function newCode(){let c;do{c='';for(let i=0;i<5;i++)c+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];}while(rooms.has(c));return c;}
-
-// ---- lobby info (online count + public rooms), throttled push to everyone not in a match ----
-let lobT=null;
-function lobbyData(){
-  const rs=[];for(const[code,h]of rooms)if(h.pub&&h.readyState===1)rs.push({code,name:h.name,spec:!!h.spec});
-  let online=0;for(const p of sessions.values())if(p.readyState===1)online++;
-  const matches=[...live.values()].map(b=>({id:b.id,names:b.p.map(s=>s.name),turn:b.turn}));
-  return {t:'lobby',matches,maxSpec:MAX_SPEC,specFull:specSlots()>=MAX_SPEC,online,searching:waiting&&waiting.readyState===1?1:0,rooms:rs.slice(0,20)};
-}
-function pushLobby(){
-  if(lobT)return;
-  lobT=setTimeout(()=>{lobT=null;const d=JSON.stringify(lobbyData());for(const p of sessions.values())if(p.readyState===1&&!p.b)p.send(d);},250);
-}
-
-function rematch(p){
-  const o=p.opp;if(!o||p.b||p.tour)return;
-  unwatch(p);
-  if(o.boss)return start(p,bossFoe(o.boss));
-  if(o.name==='Bot'&&!o.token){const n=bot(o.level);n.team=o.team;return start(p,n);}
-  if(o.opp!==p||o.b||o.readyState!==1)return send(p,{t:'info',msg:'Your opponent is no longer available.'});
-  p.again=true;
-  if(o.again)return start(o,p,p.lastSpec);
-  send(p,{t:'info',msg:'Waiting for your opponent to accept the rematch...'});send(o,{t:'info',msg:'Your opponent wants a rematch. Click "Rematch".'});
-}
-function leave(ws){
-  unwatch(ws);
-  if(ws.tour)tours.drop(ws);
-  const o=ws.opp;ws.opp=null;
-  if(o&&o.opp===ws&&!ws.b&&o.token)send(o,{t:'info',msg:'Your opponent left.'});
-  if(waiting===ws)waiting=null;
-  if(ws.code){rooms.delete(ws.code);ws.code=null;}
-  const b=ws.b;
-  // the player who leaves gets no further battle screen; only the opponent is told they won
-  if(b&&!b.over)finish(b,['Your opponent left the match.'],b.p[1-ws.i],ws);
-  pushLobby();
-}
-
-// ---- tournaments ----
-const tours=Tour.create({send,
-  play(a,c,tm){for(const p of[a,c]){unwatch(p.ws);p.ws.team=p.team;p.ws.name=p.name;}return start(a.ws,c.ws,false,tm);},
-  abort(ws){const b=ws.b;if(b&&b.tm&&!b.over){b.forfeit=true;finish(b,[`${b.p[ws.i].name} left the tournament.`],b.p[1-ws.i],ws);}},
-  detach:unwatch},{nextMs:process.env.TOUR_NEXT_MS===undefined?5000:+process.env.TOUR_NEXT_MS,newCode});
-
-// ---- static files ----
-// Text files of the client (style.css, app.js, ...) are read once at start. index.html carries their content hash in the
-// URL (/app.js?v=3fa9c1...), so the browser may keep them for a year and still gets the new version after every deploy.
-const ROOT=__dirname,sha=b=>crypto.createHash('sha1').update(b).digest('hex');
-const TYPE={'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
-const SCRIPTS=['info.js','search.js','titan-art.js','app.js','pwa.js'],VERSIONED=['style.css',...SCRIPTS];
-const mem=new Map();   // url -> {body,gz,etag,type,ver}
-function addMem(url,body,type,ver){body=Buffer.from(body);mem.set(url,{body,gz:zlib.gzipSync(body),etag:'"'+sha(body).slice(0,20)+'"',type,ver});}
-const PUB=path.join(ROOT,'public');
-const disk=f=>path.join(PUB,SCRIPTS.includes(f)?'js':'',f);
-const read=f=>fs.readFileSync(disk(f));
-const ICONS={'/icon-192.png':'app-icons/icon-192.png','/icon-512.png':'app-icons/icon-512.png','/apple-touch-icon.png':'app-icons/apple-touch-icon.png','/favicon.png':'app-icons/favicon.png'};
-// the picture icons of the game: /icons/<folder>/<name>.png (128 px) and <name>-s.png (48 px); found by scanning the folder
-const GAMEICONS={};   // 'status/burn' or 'status/burn-s' -> content hash; app.js gets this map (see below)
-for(const g of fs.readdirSync(path.join(PUB,'icons')).sort())for(const f of fs.readdirSync(path.join(PUB,'icons',g)).sort())if(/^[a-z0-9-]+\.png$/.test(f))ICONS['/icons/'+g+'/'+f]='icons/'+g+'/'+f;
-const ICONVER={};for(const u in ICONS)ICONVER[u]=sha(read(ICONS[u])).slice(0,10);   // icon content hash: a new picture gets a new URL and a new service-worker build
-for(const u in ICONS)if(u.startsWith('/icons/'))GAMEICONS[u.slice(7,-4)]=ICONVER[u];
-const VER={};for(const f of VERSIONED){let b=read(f);if(f==='app.js')b=Buffer.from(b.toString().replace('/*ICONVER*/{}',JSON.stringify(GAMEICONS)));   // the icon hashes are part of app.js, so it gets a new ?v= whenever an icon changes
-  VER[f]=sha(b).slice(0,10);addMem('/'+f,b,TYPE[path.extname(f)],VER[f]);}
-const BUILD=sha(Buffer.from(Object.values(VER).join()+Object.values(ICONVER).join())).slice(0,10);   // every icon hash is part of the service-worker build
-// kept by the service worker: the app icons, every small (48 px) game icon and the large (128 px) ones the Statuses sheet shows. Other large files stay with the browser cache.
-const PRECACHE_ICONS=Object.keys(ICONS).filter(u=>!u.startsWith('/icons/')||u.endsWith('-s.png')||/^\/icons\/(status|field)\//.test(u)||['/icons/log/monster-point.png',...['hollow-mask','kurama-mode','shukaku-mode','ultra-instinct','devil-form'].map(n=>'/icons/log/'+n+'.png'),'/icons/log/stat-stages.png','/icons/log/accuracy-evasion.png'].includes(u));
-// the files that make the app start, also kept by the service worker (see sw.js)
-const FONTS=['bangers-400','nunito-400','nunito-700','nunito-800'].map(n=>'/fonts/'+n+'.woff2');
-const vurl=f=>'/'+f+'?v='+VER[f];
-addMem('/',read('index.html').toString().replace(/\{\{([\w./-]+)\}\}/g,(m,f)=>VER[f]||ICONVER['/'+f]||m),TYPE['.html']);
-addMem('/offline.html',read('offline.html').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>ICONVER['/'+f]||m),TYPE['.html']);
-addMem('/manifest.webmanifest',read('manifest.webmanifest').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>ICONVER['/'+f]||m),TYPE['.webmanifest']);
-addMem('/sw.js',read('sw.js').toString().split('__BUILD__').join(BUILD).split('__PRECACHE__').join(JSON.stringify(['/offline.html',...PRECACHE_ICONS.map(u=>u+'?v='+ICONVER[u]),...FONTS,...VERSIONED.map(vurl)])),TYPE['.js']);
-const FILES={...Object.fromEntries(FONTS.map(u=>[u,[u.slice(1),'font/woff2']])),...Object.fromEntries(Object.entries(ICONS).map(([u,f])=>[u,[f,'image/png']]))};   // streamed from disk
-// ---- cacheable JSON for the client: characters/moves/chart never change while the server runs, images do ----
-const apiCache={};
-function apiEntry(name){
-  if(apiCache[name])return apiCache[name];
-  const obj=name==='data'?{chars,moves,info:INFO,chart:CHART,titans:TITANS,devils:DEVILS,devilMoves:DEVIL_MOVES,bosses:Boss.BOSSES}:{images:images.served()};
-  const body=Buffer.from(JSON.stringify(obj));
-  return apiCache[name]={body,gz:zlib.gzipSync(body),etag:'"'+sha(body).slice(0,20)+'"'};
-}
-// serves a cached {body,gz,etag} entry with ETag/304 and gzip
-function serveEntry(req,res,e,type,cache){
-  const h={'Content-Type':type,'ETag':e.etag,'Cache-Control':cache,'Vary':'Accept-Encoding'};
-  if(req.headers['if-none-match']===e.etag){res.writeHead(304,h);return res.end();}
-  const gz=/\bgzip\b/.test(req.headers['accept-encoding']||'');
-  if(gz)h['Content-Encoding']='gzip';
-  res.writeHead(200,h);res.end(req.method==='HEAD'?undefined:gz?e.gz:e.body);
-}
-const serveApi=(req,res,name)=>serveEntry(req,res,apiEntry(name),'application/json; charset=utf-8','no-cache');
-// ---- rate limits per IP (ratelimit.js; RATE_LIMIT=off switches them off) ----
-const LIM=RL.LIMITS(),httpLim=RL.limiter(...LIM.http),connLim=RL.limiter(...LIM.connect),msgLim=RL.limiter(...LIM.msg),startLim=RL.limiter(...LIM.start),openWs=RL.counter(LIM.open);
-const ipOf=req=>RL.clientIp(req,LIM.hops);
-setInterval(()=>[httpLim,connLim,msgLim,startLim].forEach(l=>l.sweep()),60000).unref();
-const SEC={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'SAMEORIGIN'};
-const server=http.createServer((req,res)=>{
-  for(const k in SEC)res.setHeader(k,SEC[k]);
-  if(req.url==='/health'||req.url==='/healthz'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('ok');}
-  if(!LIM.off&&!req.url.startsWith('/img/')){const r=httpLim.take(ipOf(req));if(!r.ok){res.writeHead(429,{'Content-Type':'text/plain','Retry-After':r.retry});return res.end(`Too many requests. Try again in ${r.retry} s.`);}}
-  if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end();}
-  const q=req.url.indexOf('?'),url=q<0?req.url:req.url.slice(0,q),query=q<0?'':req.url.slice(q+1);
-  if(url==='/api/data')return serveApi(req,res,'data');
-  if(url==='/api/images')return serveApi(req,res,'images');
-  if(url==='/favicon.ico'){res.writeHead(302,{Location:'/favicon.png?v='+ICONVER['/favicon.png']});return res.end();}
-  // pictures of the characters saved in img/ (see images.js): the URL carries ?v=, so the browser keeps them for a year
-  if(url.startsWith('/img/')){
-    const mm=/^\/img\/([a-z0-9_-]+)\.(jpg|png|webp|gif)$/.exec(url),L=mm&&images.local[mm[1]];
-    if(!L||L.file!==mm[1]+'.'+mm[2]){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Not found');}
-    const ct={jpg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'}[mm[2]];
-    res.writeHead(200,{'Content-Type':ct,'Cache-Control':query==='v='+L.ver?'public, max-age=31536000, immutable':'public, max-age=86400'});
-    if(req.method==='HEAD')return res.end();
-    return fs.createReadStream(path.join(images.DIR,L.file)).on('error',()=>res.end()).pipe(res);
-  }
-  const m=mem.get(url);
-  if(m){
-    // a versioned URL whose ?v= matches the file may be cached for a year; everything else is revalidated (ETag, so usually a 304)
-    const immutable=m.ver&&query==='v='+m.ver;
-    const cache=immutable?'public, max-age=31536000, immutable':'no-cache';
-    if(url==='/sw.js')res.setHeader('Service-Worker-Allowed','/');
-    return serveEntry(req,res,m,m.type,cache);
-  }
-  const f=FILES[url];
-  if(f){const fresh=url.startsWith('/fonts/')||(ICONVER[url]&&query==='v='+ICONVER[url]);   // fonts and correctly versioned icons never change under that URL; an unversioned icon is always re-checked
-    res.writeHead(200,{'Content-Type':f[1],'Cache-Control':fresh?'public, max-age=31536000, immutable':'no-cache'});if(req.method==='HEAD')return res.end();return fs.createReadStream(disk(f[0])).on('error',()=>res.end()).pipe(res);}
-  if(/\.[a-z0-9]{2,5}$/i.test(url)||url.startsWith('/icons/')){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Not found');}   // unknown files are 404, not the game page
-  return serveEntry(req,res,mem.get('/'),TYPE['.html'],'no-cache');   // the game page (also for /?room=CODE)
+  on('join',(d,cb)=>{
+    const r=rooms.get(txt(d.code).toUpperCase());
+    if(!r)return cb({error:'No room with that code.'});
+    if(d.token===r.token)return attach(r,null,cb);
+    const cid=txt(d.cid),name=txt(d.name);
+    let p=r.players.get(d.token);
+    if(r.blocked.has(cid)||[...r.blocked.values()].some(b=>b.name.toLowerCase()===(p?p.name:name).toLowerCase()))return cb({error:'You are blocked from this room.'});
+    if(p){if(!r.s.reconnect&&!p.sid)return cb({error:'Reconnecting is turned off.'});return attach(r,p,cb);}
+    if(!cid||!name)return cb({error:'Enter a username.'});
+    if([r.host,...[...r.players.values()].map(x=>x.name)].some(n=>n.toLowerCase()===name.toLowerCase()))return cb({error:'That username is taken.'});
+    if(r.players.size>=r.s.max)return cb({error:'The room is full.'});
+    if(!r.s.late&&r.phase!=='lobby')return cb({error:'The game has already started.'});
+    p={token:token(),id:token().slice(0,8),cid,name,sid:null};r.players.set(p.token,p);attach(r,p,cb);
+  });
+  on('vote',(d,cb)=>{
+    if(!me?.p)return;const{r,p}=me;
+    if(p.sid!==sock.id||!r.players.has(p.token)||r.phase!=='voting'||r.paused||Date.now()>r.ends||r.votes.has(p.token)||![0,1,2].includes(d.i))return cb({error:'Vote not accepted.'});
+    r.votes.set(p.token,d.i);r.times.set(p.token,Math.min(1,Math.max(0,1-(r.ends-Date.now())/(r.s.time*1000))));sendP(r,p);sendAdmin(r);
+  });
+  on('admin',(d,cb)=>{
+    if(!me||me.p||me.r.adminSid!==sock.id||!rooms.has(me.r.code))return cb({error:'Not allowed.'});
+    const r=me.r,a=d.a,active=['voting','guessing'].includes(r.phase);
+    if(a==='start'&&r.phase==='lobby'&&!r.paused)return next(r);
+    if(a==='next'&&r.phase==='results'&&!r.paused)return next(r);
+    if(a==='closeVoting'&&r.phase==='voting'&&!r.paused)return close(r);
+    if(a==='guess'&&r.phase==='guessing'&&!r.paused&&[0,1,2].includes(d.i))return reveal(r,d.i);
+    if(a==='skip'&&active){stop(r);r.round--;return next(r);}
+    if(a==='restart'&&active){vote(r);return sync(r);}
+    if(a==='pause'&&!r.paused&&!['lobby','finished'].includes(r.phase)){r.left=r.fn?Math.max(0,r.ends-Date.now()):0;clearTimeout(r.timer);r.paused=true;}
+    else if(a==='resume'&&r.paused){r.paused=false;if(r.fn)timer(r,r.left,r.fn);}
+    else if(a==='end'&&r.phase!=='lobby')finish(r);
+    else if(a==='new'||a==='reset'){if(a==='new')reset(r);else{r.stats=stats();r.hist=[];}}
+    else if(a==='settings'){r.s=settings(d.settings,r.s);}
+    else if(['remove','kick','ban'].includes(a)){
+      const p=[...r.players.values()].find(x=>x.id===d.id);if(!p)return;
+      r.players.delete(p.token);r.votes.delete(p.token);
+      if(a!=='remove')r.blocked.set(p.cid,{name:p.name,type:a});
+      if(p.sid){io.to(p.sid).emit('gone',a==='ban'?'You were banned.':'You were removed from the room.');io.sockets.sockets.get(p.sid)?.leave(r.code);}
+    }
+    else if(a==='unban')r.blocked.delete(d.id);
+    else if(a==='destroy')return destroy(r);
+    else return cb({error:'Not possible right now.'});
+    sync(r);
+  });
+  sock.on('disconnect',()=>{
+    if(!me||!rooms.has(me.r.code))return;const{r,p}=me;
+    if(p){if(p.sid===sock.id)p.sid=null;sendAdmin(r);}
+    else if(r.adminSid===sock.id){
+      r.adminSid=null;
+      if(!['lobby','finished'].includes(r.phase)&&!r.paused){r.left=r.fn?Math.max(0,r.ends-Date.now()):0;clearTimeout(r.timer);r.paused=true;}
+      sync(r);
+    }
+  });
 });
-const wss=new WebSocketServer({server,maxPayload:4096,verifyClient:(info,cb)=>{
-  if(LIM.off)return cb(true);
-  const ip=ipOf(info.req);
-  if(openWs.count(ip)>=openWs.max)return cb(false,429,'Too many open connections from your network');
-  const r=connLim.take(ip);if(!r.ok)return cb(false,429,'Too many connections, try again in '+r.retry+' s');
-  cb(true);}});
-wss.on('connection',(sock,req)=>{
-  const ip=ipOf(req);
-  if(!LIM.off&&!openWs.enter(ip))return sock.terminate();   // normally verifyClient has refused it already
-  sock.once('close',()=>{if(!LIM.off)openWs.leave(ip);});
-  let ws=player(sock);sessions.set(ws.token,ws);
-  let cnt=0,win=Date.now(),warned=0;
-  send(ws,{t:'hello',token:ws.token,boot:BOOT}); // the big lists come from GET /api/data (cacheable), not from the socket
-  pushLobby();
-  sock.on('message',raw=>{
-    const now=Date.now();if(now-win>10000){win=now;cnt=0;}if(++cnt>80)return sock.terminate();
-    if(!LIM.off){const r=msgLim.take(ip);if(!r.ok){   // all connections of one IP together
-      if(now-warned>5000){warned=now;send(ws,{t:'error',msg:`Too many requests from your network. Slow down and try again in ${r.retry} s.`});}
-      return;}}
-    try{
-    let m;try{m=JSON.parse(raw)}catch{return}
-    if(!m||typeof m!=='object')return;
-    if(m.t==='resume'){
-      const old=sessions.get(m.token);
-      if(!old||old===ws)return send(ws,{t:'gone',boot:BOOT});
-      sessions.delete(ws.token);clearTimeout(old.gone);if(old.sock)old.sock.terminate();old.sock=sock;ws=old;
-      send(ws,{t:'resumed',token:ws.token});
-      if(ws.tour)tours.push(ws.tour);else send(ws,{t:'tour',s:null});
-      if(ws.watch){watch(ws,ws.watch);pushLobby();return;}
-      if(ws.code){send(ws,{t:'status',mode:'room',code:ws.code,pub:ws.pub});pushLobby();return;}
-      if(ws.last&&(ws.b||ws.opp)){let raw=ws.last;
-        if(ws.b&&!ws.b.over&&ws.b.deadline)try{const o=JSON.parse(raw);o.ms=Math.max(0,ws.b.deadline-Date.now());raw=JSON.stringify(o);}catch{}
-        sock.send(raw);if(ws.b&&!ws.b.need[ws.i])send(ws,{t:'wait'});
-        if(ws.b)send(ws.opp,{t:'info',msg:'Your opponent is back.'});}
-      pushLobby();
-      return;
-    }
-    if(m.t==='rematch')return rematch(ws);
-    if(m.t==='choice')return choose(ws,m);
-    if(m.t==='watch'){
-      if(ws.b||ws===waiting||ws.code)return send(ws,{t:'error',msg:'Cancel your search or room before watching a match.'});
-      if(ws.tour)unwatch(ws);else leave(ws);
-      watch(ws,String(m.id));return;
-    }
-    if(m.t==='unwatch')return unwatch(ws);
-    if(m.t==='leave'){leave(ws);send(ws,{t:'status',mode:'idle'});return;}
-    if(m.t==='tour'){
-      if(m.a==='leave'){leave(ws);send(ws,{t:'tour',s:null});return;}
-      if(m.a==='start'||m.a==='kick'){const e=tours.handle(ws,m);if(e)send(ws,{t:'error',msg:e});return;}
-      if(m.a!=='create'&&m.a!=='join')return;
-    }
-    if(!['search','create','join','bot','tour','boss'].includes(m.t)||ws.b)return;
-    if(ws.tour&&!ws.tour.over)return send(ws,{t:'error',msg:'Leave the tournament first.'});
-    if(!LIM.off){const r=startLim.take(ip);if(!r.ok)return send(ws,{t:'error',msg:`Too many match requests from your network. Try again in ${r.retry} s.`});}
-    const err=validate(m.team);if(err)return send(ws,{t:'error',msg:err});
-    if(m.t==='tour'){
-      leave(ws);const e=tours.handle(ws,m,cleanName(m.name),m.team.map(String));
-      if(e)send(ws,{t:'error',msg:e});else pushLobby();
-      return;
-    }
-    let host=null;
-    if(m.t==='join'){
-      const code=cleanCode(m.code);host=rooms.get(code);
-      if(host===ws)return send(ws,{t:'error',msg:'That is your own room - share the code with a friend.'});
-      if(host&&host.readyState!==1)return send(ws,{t:'error',msg:'The host is reconnecting. Try again in a few seconds.'});
-      if(!host)return send(ws,{t:'error',msg:'Room not found. Check the code - the room may have been closed.'});
-    }
-    if(m.t==='create'&&rooms.size>=MAX_ROOMS&&!ws.code)return send(ws,{t:'error',msg:'Too many open rooms right now. Try again in a minute.'});
-    const spec=!['join','bot','boss'].includes(m.t)&&m.spec===true;
-    if(spec&&specSlots(ws)>=MAX_SPEC)return send(ws,{t:'error',msg:`Spectator limit reached (${MAX_SPEC}/${MAX_SPEC}). Turn off "Allow spectators" or try again later.`});
-    leave(ws);ws.team=m.team.map(String);ws.name=cleanName(m.name);ws.spec=spec;
-    if(m.t==='boss'){if(Object.hasOwn(Boss.BOSSES,m.boss))start(ws,bossFoe(m.boss));}
-    else if(m.t==='bot')start(ws,bot(Bot.LEVELS.includes(m.level)?m.level:'easy'));
-    else if(m.t==='search'){
-      if(waiting&&waiting!==ws&&waiting.readyState===1){const o=waiting;waiting=null;pushLobby();start(o,ws,o.spec&&ws.spec);
-        if(o.spec!==ws.spec)send(o.spec?o:ws,{t:'info',msg:'Your opponent did not allow spectators, so this match is private.'});
-        return;}
-      waiting=ws;send(ws,{t:'status',mode:'searching'});pushLobby();
-    }else if(m.t==='create'){
-      const code=newCode();ws.pub=!!m.pub;ws.roomAt=Date.now();
-      rooms.set(code,ws);ws.code=code;send(ws,{t:'status',mode:'room',code,pub:ws.pub});pushLobby();
-    }else{
-      rooms.delete(host.code);host.code=null;start(host,ws,host.spec);if(host.spec)send(ws,{t:'info',msg:'This room allows spectators.'});pushLobby();
-    }
-    }catch(e){console.error('message error:',e);}
-  });
-  sock.on('close',()=>{
-    if(ws.sock!==sock)return;ws.sock=null;const p=ws;
-    const w=live.get(p.watch);if(w)w.watchers.delete(p);   // p.watch stays, so a reconnect goes back to the match
-    if(!p.b&&p===waiting)leave(p);   // an open room stays for GRACE, so a phone can switch apps to share the code
-    else if(p.b)send(p.opp,{t:'info',msg:'Your opponent lost connection. They have '+(p.tour?TOUR_GRACE:GRACE)/1000+' s to return.'});
-    if(p.tour)tours.push(p.tour);
-    p.gone=setTimeout(()=>{leave(p);sessions.delete(p.token);pushLobby();},p.tour&&!p.tour.over?TOUR_GRACE:GRACE);
-    pushLobby();
-  });
-  sock.on('error',()=>{});
-});
-wss.on('connection',sock=>{sock.isAlive=true;sock.on('pong',()=>{sock.isAlive=true;});});
-setInterval(()=>wss.clients.forEach(w=>{if(w.isAlive===false)return w.terminate();w.isAlive=false;try{w.ping();}catch{}}),30000);
-// rooms nobody joined are closed after 15 minutes
-setInterval(()=>{const now=Date.now();for(const h of[...rooms.values()])if(now-h.roomAt>ROOM_TTL){leave(h);send(h,{t:'status',mode:'idle'});send(h,{t:'info',msg:'Your room expired after 15 minutes. Create a new one.'});}},30000);
-for(const sig of['SIGTERM','SIGINT'])process.on(sig,()=>{
-  console.log(sig+': shutting down');
-  wss.clients.forEach(w=>{try{w.close(1001,'Server restarting');}catch{}});
-  server.close(()=>process.exit(0));setTimeout(()=>process.exit(0),3000).unref();});
-process.on('uncaughtException',e=>console.error('uncaught:',e));
-process.on('unhandledRejection',e=>console.error('unhandled:',e));
-server.listen(process.env.PORT||3000);
-{const missing=Object.keys(chars).filter(id=>!images.urls[id]);
-  if(missing.length)console.warn(`Note: ${missing.length} of ${Object.keys(chars).length} characters have no image in images.json yet. Run "npm run images" locally and commit images.json and the img/ folder, otherwise they are looked up again after every deploy.`);}
-images.fill(chars,()=>{delete apiCache.images;wss.clients.forEach(w=>send(w,{t:'images',images:images.served()}));});
+// rooms without an admin are removed after 30 minutes
+setInterval(()=>rooms.forEach(r=>{if(r.adminSid)r.seen=Date.now();else if(Date.now()-r.seen>18e5)destroy(r);}),60000);
+srv.listen(process.env.PORT||3000,()=>console.log('Running'));
