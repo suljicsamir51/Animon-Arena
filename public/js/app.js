@@ -348,7 +348,7 @@ function startTimer(ms,tot){
 let logGroups=[],lastSig='',logOpen=false;
 const RULES=[   // [pattern, CSS class, icon in /icons/log/]
   [/Monster Point/,'crit','monster-point'],[/Big Johnny takes over/,'crit','monster-point'],[/Hollow Mode/,'crit','hollow-mask'],
-  [/Kurama Mode/,'crit','kurama-mode'],[/Shukaku Mode/,'crit','shukaku-mode'],[/enters Ultra Instinct/,'crit','ultra-instinct'],[/Devil Form/,'crit','devil-form'],[/Fish-Man Instinct|Master of the Sea/,'field','sea-instinct'],[/King Engine|frightened/,'stat','king-engine'],[/hurt by recoil/,'dmgn','recoil'],
+  [/Kurama Mode/,'crit','kurama-mode'],[/Shukaku Mode/,'crit','shukaku-mode'],[/enters Ultra Instinct/,'crit','ultra-instinct'],[/Devil Form/,'crit','devil-form'],[/Fish-Man Instinct|Master of the Sea/,'field','sea-instinct'],[/King Engine|frightened/,'stat','king-engine'],[/\(recoil\)/,'dmgn','recoil'],
   [/^Super effective!/,'sup','super-effective'],[/^Not very effective/,'res','not-very-effective'],[/^Critical hit/,'crit','critical'],
   [/fainted!$|claimed by the Death Mark/,'ko','faint'],
   [/^Missed!|^No effect|^No target|failed/,'miss','miss'],
