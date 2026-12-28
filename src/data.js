@@ -11,7 +11,7 @@ Ice-Make: Cold Excalibur|Weapon|S|95|95|12|
 Ice-Make: Floor|Ice|S|70|100|15|spe-1:100
 Ice-Make: Knuckle|Martial|S|85|100|15|
 Ice-Make: Wall|Ice|X|0|0|8|wall
-Glittering Ice|Ice|S|110|90|8|
+Glittering Ice|Ice|S|100|90|3|
 Ice Devil's Zeroth Destruction Bow|Ice|S|80|90|8|frz100
 Ice Devil's Zeroth Destruction Fist|Martial|S|25|95|8|hit2-5
 Ice Devil's Laughter|Demon|S|80|100|10|fear100
@@ -296,10 +296,10 @@ Finger Snap|Reality|X|0|100|10|snap
 Coin Flip|Reality|S|65|100|15|hit1-2
 Frame Skip|Psychic|S|40|100|20|pr2
 Zero Effort|Psychic|S|75|100|10|zero
-Lucky Strike|Light|S|75|100|15|brn33
-Loaded Dice|Neutral|S|75|100|15|seal33
-Rigged Game|Lightning|S|65|85|15|par33
-Jackpot|Neutral|X|0|0|8|heal25
+Lucky Strike|Light|S|45|85|15|brn33
+Loaded Dice|Neutral|S|45|85|15|seal33
+Rigged Game|Lightning|S|45|85|15|par33
+Jackpot|Neutral|X|0|0|3|heal25
 Soul Crusher|Spirit|P|75|100|15|flinch30
 Beast Rampage|Beast|P|125|100|1|rampage
 Unchained Roar|Sound|S|100|100|10|
@@ -533,8 +533,8 @@ Ten Billion Percent Logic|Psychic|X|0|100|10|def-2
 Mystic Blast|Energy|S|110|90|8|
 Shadow Trap Field|Shadow|X|0|0|5|trickroom
 Great Gale Tailwind|Wind|X|0|0|5|tailwind
-Shadow Neck Bind|Shadow|S|80|100|15|spe-1:30
-Unseen Hand Crush|Spirit|S|95|95|10|
+Shadow Neck Bind|Shadow|S|100|100|2|sacko
+Unseen Hand Crush|Spirit|S|105|95|10|
 Fallen Down|Shadow|S|90|100|12|
 Dark Magic Attack|Psychic|S|95|95|12|
 Slifer Thunder Force|Divine|S|115|85|5|
@@ -584,7 +584,7 @@ Emergency Medicine|Nature|X|0|0|8|heal
 Guard Point|Beast|P|70|100|15|drain25
 Heavy Gong|Martial|P|100|90|8|
 Monster Point Crush|Beast|P|80|95|10|monster
-Fish-Man Karate|Water|P|85|100|15|
+Fish-Man Karate|Water|P|40|100|15|def-1:100
 Vagabond Drill|Martial|P|70|90|10|byhp100
 Ocean Current Throw|Water|P|60|100|15|byhp80
 Water Shot|Water|S|90|100|15|
@@ -642,12 +642,16 @@ Dragon Tail Smash|Beast|P|90|95|15|
 Immortal Dragon Body|Beast|X|0|0|8|heal
 Mind Games|Psychic|X|0|0|5|trickroom
 Smoke Bomb|Shadow|X|0|0|10|smoke
-Mission Accomplished|Neutral|X|0|0|1|sacbld
+Mission Accomplished|Neutral|X|0|0|2|sacbld
+Phenomenon Rejection|Spirit|X|0|0|8|heal
+Tri-Link Aegis|Light|X|0|0|8|shield
+Refraction Guard|Light|S|50|100|10|pr1ward
+Solitary Slash|Light|S|85|100|15|hicrit
 Concussion Shot|Weapon|P|100|90|5|pr1
 `;
 
 // id|Name|Types|HP,ATK,DEF,SPA,SPD,SPE|Ability|moves
-const CHARS=`goku|Goku|Martial/Energy|103,110,100,104,100,98|Oni Blood|Kamehameha;Ki Punch;Instant Transmission Blow;Kaioken
+const CHARS=`goku|Goku|Martial/Energy|98,105,95,99,95,98|Oni Blood|Kamehameha;Ki Punch;Instant Transmission Blow;Kaioken
 vegeta|Vegeta|Energy/Martial|85,108,88,122,82,100|Last Resolve|Final Flash;Galick Kick;Big Bang Attack;Prince's Pride
 naruto|Naruto|Wind/Beast|113,99,84,100,85,90|Hollow Rebirth|Rasengan;Shadow Clones;Senjutsu Recovery;Gamabunta Drop
 sasuke|Sasuke|Lightning/Fire|59,100,70,96,75,115|Hawk Vision|Chidori;Fireball Jutsu;Kagutsuchi Blaze;Sharingan Gaze
@@ -655,15 +659,15 @@ luffy|Luffy|Martial|99,102,85,60,80,95|Iron Body|Gum Pistol;Gatling;Gear Second;
 zoro|Zoro|Weapon|95,125,100,50,75,80|Bloodlust|Santoryu;Flying Slash;Asura;Armament Stance
 ichigo|Ichigo|Spirit/Weapon|85,110,75,105,75,100|Hollow Mode|Getsuga Tensho;Zangetsu;Flash Step;Bankai Release
 tanjiro|Tanjiro|Water/Fire|77,89,90,70,85,95|Style Mastery|Hinokami Blaze Slash;Water Surface;Sun Dance;Total Concentration Breathing
-saitama|Saitama|Martial/Neutral|102,92,93,135,93,100|Hero Hide|Serious Series Punch;Bored Jab;Serious Side Steps;Bargain Sale Day
-gray|Gray Fullbuster|Ice/Demon|92,55,90,128,95,105|Ice Devil Slayer Magic,Holy Vessel,Guardian Oath|Ice-Make: Cold Excalibur;Ice-Make: Floor;Ice-Make: Knuckle;Ice-Make: Wall
+saitama|Saitama|Martial/Neutral|97,87,88,125,93,100|Hero Hide|Serious Series Punch;Bored Jab;Serious Side Steps;Bargain Sale Day
+gray|Gray Fullbuster|Ice/Demon|100,50,90,90,95,110|Ice Devil Slayer Magic,Holy Vessel,Guardian Oath|Ice-Make: Cold Excalibur;Ice-Make: Floor;Ice-Make: Knuckle;Ice-Make: Wall
 sukuna|Sukuna|Demon/Fire|75,93,80,115,80,95|Crimson Feast|Dismantle;Fuga;Domain Curse;Cleave
 gojo|Gojo|Space/Psychic|71,65,90,116,105,105|Infinity|Hollow Purple;Blue;Unlimited Void;Reversal Red
 dio|Dio|Time/Demon|95,100,80,85,80,100|Conqueror Aura|Time Stop;Knife Storm;Muda Rush;Vampire Drain
-eren|Eren Yeager|Earth/Beast|130,80,105,44,82,66|Attack Titan,Guts,Final Curse|Titan Fist;Rumbling;Titan Crystal Skin;Founding Titan Stomp
+eren|Eren Yeager|Earth/Beast|118,80,100,44,82,66|Attack Titan,Guts,Final Curse|Titan Fist;Rumbling;Titan Crystal Skin;Founding Titan Stomp
 saber|Saber|Divine/Light|95,100,100,95,90,70|Unbroken Soul|Excalibur;Invisible Air Slash;Avalon;Scabbard Ward
 genos|Genos|Tech/Fire|67,80,90,110,80,95|Weak Point|Incineration Cannon;Micro Missile Salvo;Incinerator Volley;Photon Flash
-shinobu|Shinobu|Poison/Nature|85,100,80,70,95,130|Precise Form|Insect Breath Thrust;Wisteria Toxin;Butterfly Flutter Stab;Scale Powder Mist
+shinobu|Shinobu|Poison/Nature|90,108,83,70,100,130|Precise Form|Insect Breath Thrust;Wisteria Toxin;Butterfly Flutter Stab;Scale Powder Mist
 uta|Uta|Sound/Light|100,45,75,110,110,80|Fresh Start|New Genesis;World's Lullaby;Healing Melody;Dazzling Stage Lights
 mob|Mob|Psychic/Spirit|85,50,75,130,100,90|Plot Armor|Psychic Tsunami;Perfect Barrier;Psychic Overload;100% Burst
 itachi|Itachi|Shadow/Fire|61,80,70,98,95,105|Calm Flow|Kuroi Tide;Amaterasu;Crow Illusion;Tsukuyomi Gaze
@@ -681,25 +685,25 @@ mustang|Roy Mustang|Fire/Wind|78,60,75,128,95,80|Deadeye,Last Resolve,Weak Point
 lelouch|Lelouch|Psychic/Tech|81,45,65,123,103,85|Conqueror Aura,Mastermind,Mirror Counter|Geass Command;Hadron Cannon;Strategic Strike;Zero Requiem
 cc|C.C.|Time/Spirit|101,60,90,85,110,65|Hollow Rebirth,Fresh Start,Holy Vessel|Code Shock;Immortal Body;Ancient Memory;Geass Contract
 denji|Denji|Demon/Weapon|108,113,75,50,65,85|Crimson Feast,Hollow Rebirth,Rage Awakening|Chainsaw Rip;Devil Lunge;Blood Drink;Rip Cord
-power|Power|Demon/Beast|114,124,82,80,75,85|Bloodlust,Twisted Fate,Crimson Feast|Blood Hammer;Blood Spear;Meowy Scratch;Fiend Boast
-frieren|Frieren|Divine/Cosmic|71,40,80,103,110,75|Plot Armor,Poker Face,Limitless Veil|Zoltraak;Judradjim;Defense Spell;Black Hole Spell
-fern|Fern|Light/Energy|64,45,70,106,90,110|Deadeye,Endless Combo,Precise Form|Rapid Zoltraak;Piercing Beam;Mana Burst;Mana Conceal
-asta|Asta|Weapon/Demon|87,109,90,40,75,90|Iron Body,Brute Impact,Anti-Magic|Demon Slayer Sword;Black Meteorite;Black Divider;Causality Cut
+power|Power|Demon/Beast|118,130,85,80,80,92|Bloodlust,Twisted Fate,Crimson Feast|Blood Hammer;Blood Spear;Meowy Scratch;Fiend Boast
+frieren|Frieren|Divine/Cosmic|79,40,80,103,110,75|Plot Armor,Poker Face,Limitless Veil|Zoltraak;Judradjim;Defense Spell;Black Hole Spell
+fern|Fern|Light/Energy|74,45,70,106,90,110|Deadeye,Endless Combo,Precise Form|Rapid Zoltraak;Piercing Beam;Mana Burst;Mana Conceal
+asta|Asta|Weapon/Demon|83,103,87,40,72,90|Iron Body,Brute Impact,Anti-Magic|Demon Slayer Sword;Black Meteorite;Black Divider;Causality Cut
 yuno|Yuno|Wind/Divine|78,70,70,113,85,110|Hawk Vision,Flash Motion,Pride Surge|Wind Spirit Dance;Sylph Arrows;Spirit of Boreas;Star Sword
 lucy|Lucy Heartfilia|Spirit/Divine|85,105,80,110,100,85|Celestial Queen,Nakama Bond,Guardian Oath|Urano Metria;Star Dress;Aqua Metria;Lion Brilliance
 natsu|Natsu Dragneel|Fire/Beast|105,125,80,90,80,95|Oni Blood,Rage Awakening,Bloodlust|Iron Fist Blaze;Dragon Slayer Breath;Fire Dragon Wing Strike;Lightning Flame Mode
 erza|Erza Scarlet|Weapon/Light|100,118,112,75,85,85|Unbroken Soul,Style Mastery,Guardian Oath|Heaven Wheel;Purgatory Slash;Requip Armor;Nakagami Flash
 kaneki|Ken Kaneki|Beast/Demon|102,106,96,60,80,90|Hollow Rebirth,Last Resolve,Final Curse|Kagune Lash;Centipede Bite;Ghoul Feast;Finger Crack
-touka|Touka Kirishima|Beast/Wind|83,108,75,85,75,120|Adrenaline Rush,Flash Motion,Weak Point|Ukaku Shards;Ghoul Step;Rabbit Kick;Quinque Breaker
+touka|Touka Kirishima|Beast/Wind|90,116,78,85,80,122|Adrenaline Rush,Flash Motion,Weak Point|Ukaku Shards;Ghoul Step;Rabbit Kick;Quinque Breaker
 kirito|Kirito|Weapon/Tech|87,111,76,60,75,120|Fatal Edge,Endless Combo,Rising Spirit|Starburst Stream;Vorpal Strike;Spell Blasting;Ryutsui Parry
-asuna|Asuna Yuuki|Light/Weapon|84,103,72,80,85,120|Hawk Vision,Precise Form,Nakama Bond|Linear Thrust;Mother's Rosario;Healing Crystal;Flash Lance
+asuna|Asuna Yuuki|Light/Weapon|92,113,75,80,90,120|Hawk Vision,Precise Form,Nakama Bond|Linear Thrust;Mother's Rosario;Healing Crystal;Flash Lance
 yusuke|Yusuke Urameshi|Spirit/Martial|103,110,80,111,80,85|Rage Awakening,Weak Point,Last Resolve|Spirit Gun;Shotgun Blast;Demon Brawl;Spirit Focus
 hiei|Hiei|Shadow/Fire|53,96,65,110,70,130|Flash Motion,Fatal Edge,Rival Fire|Black Dragon Wave;Jagan Eye;Sword Flash;Mortal Flame
 meliodas|Meliodas|Demon/Weapon|96,110,88,80,85,100|Last Resolve,Guardian Oath,Tactical Retreat|Full Counter;Hellblaze;Lostvayne Clones;Assault Mode
 escanor|Escanor|Light/Fire|108,120,95,88,70,55|Plot Armor,Conqueror Aura,Guts|Cruel Sun;Divine Axe Rhitta;Sunshine;Pride Flare
 rimuru|Rimuru Tempest|Water/Poison|98,70,100,90,100,70|Style Mastery,Mimic Essence,Holy Vessel|Water Blade;Gluttony Devour;Miasma Breath;Great Sage
-shion|Shion|Earth/Weapon|96,113,90,45,70,70|Brute Impact,Bloodlust,Iron Body|Great Sword Crush;Ogre Stomp;Chef's Surprise;Guard Stance
-megumin|Megumin|Fire/Energy|70,30,60,140,85,75|Crimson Demon,Last Resolve,Guardian Oath|Bakuretsu Mahou;Crimson Demon Introduction;Manatite Crystal;Chant
+shion|Shion|Earth/Weapon|101,113,90,45,75,70|Brute Impact,Bloodlust,Iron Body|Great Sword Crush;Ogre Stomp;Chef's Surprise;Guard Stance
+megumin|Megumin|Fire/Energy|78,30,60,140,85,75|Crimson Demon,Last Resolve,Guardian Oath|Bakuretsu Mahou;Crimson Demon Introduction;Manatite Crystal;Chant
 aqua|Aqua|Water/Divine|99,60,85,87,115,65|Fresh Start,Nakama Bond,Chaos Heart|Sacred Create Water;God Blow;Sacred Turn Undead;Party Trick
 okabe|Rintaro Okabe|Time/Reality|90,65,80,100,95,95|Tactical Retreat,Chaos Heart,Unbroken Soul|D-Mail;Reading Steiner;Time Leap;Worldline Shift
 kurisu|Kurisu Makise|Tech/Time|75,50,75,125,100,90|Precise Form,Calm Flow,Spirit Ward|Phone Microwave;Amadeus;Scientific Rebuttal;Time Machine Thesis
@@ -710,7 +714,7 @@ frieza|Frieza|Cosmic/Psychic|75,110,88,98,95,104|Weak Point,Brute Impact,Conquer
 piccolo|Piccolo|Martial/Energy|100,85,105,105,95,80|Hollow Rebirth,Calm Flow,Guardian Oath|Special Beam;Hellzone Grenade;Namekian Regeneration;Namekian Guard
 kakashi|Kakashi Hatake|Lightning/Space|80,95,80,105,90,115|Mastermind,Precise Form,Weak Point|Raikiri;Kamui;Kunai Chain Throw;Copy Wheel Stare
 madara|Madara Uchiha|Fire/Cosmic|80,100,95,104,90,85|Plot Armor,Conqueror Aura,Calm Flow|Meteor Fall;Black Flames of Hell;Great Fireball Annihilation;Mangekyo Dread
-hinata|Hinata Hyuga|Martial/Psychic|88,98,85,90,100,90|Hawk Vision,Guardian Oath,Nakama Bond|Gentle Fist;Byakugan Pressure Strike;Gentle Chakra Mending;Eight Trigrams Rotation
+hinata|Hinata Hyuga|Martial/Psychic|96,106,88,90,100,90|Hawk Vision,Guardian Oath,Nakama Bond|Gentle Fist;Byakugan Pressure Strike;Gentle Chakra Mending;Eight Trigrams Rotation
 sanji|Sanji|Martial/Fire|79,108,80,75,80,120|Adrenaline Rush,Fatal Edge,Rising Spirit|Diable Jambe;Concasse Kick;Anti-Manner Kick Course;Cooking Break
 ace|Portgas D. Ace|Fire|80,90,70,125,80,105|Last Resolve,Brute Impact,Bloodlust|Fire Fist;Fire Pillar;Hiken Jab;Kemuri Veil
 shanks|Shanks|Weapon/Spirit|85,112,90,70,90,100|Conqueror Aura,Fatal Edge,Unbroken Soul|Divine Departure;Conqueror's Cut;Conqueror's Haki Burst;Emperor's Poise
@@ -739,17 +743,17 @@ light|Light Yagami|Psychic/Reality|73,45,70,118,110,85|Mastermind,Mirror Counter
 thorfinn|Thorfinn|Weapon/Martial|101,132,83,50,75,125|Adrenaline Rush,Fatal Edge,Twisted Fate|Berserker Slash;Dagger Reversal;Viking Dagger Thrust;Viking Retaliation
 senku|Senku Ishigami|Tech/Psychic|83,35,75,132,125,85|Mastermind,Calm Flow,Precise Form|Nitric Acid Cannon;Rocket Barrage Salvo;Ten Billion Percent Logic;Static Wire Shock
 reigen|Reigen Arataka|Psychic/Neutral|96,45,85,114,122,75|Mirror Counter,Poker Face,Chaos Heart|Smooth-Talker Spiel;Cold Reading Patter;Salt Flashbang;Salt Purification Ward
-subaru|Subaru Natsuki|Time/Spirit|121,55,75,112,104,75|Tactical Retreat,Hollow Rebirth,Unbroken Soul|Return by Death;Death Loop Guard;Unseen Hand Crush;Invisible Hand Grip
+subaru|Subaru Natsuki|Time/Spirit|121,55,95,112,104,75|Tactical Retreat,Hollow Rebirth,Unbroken Soul|Return by Death;Death Loop Guard;Unseen Hand Crush;Invisible Hand Grip
 kaguya|Kaguya Shinomiya|Psychic/Light|84,35,75,118,122,80|Mastermind,Mirror Counter,Pride Surge|Mind Game Ploy;Honeyed Trap;Student Council Glare;Love War Strategy
 joseph|Joseph Joestar|Martial/Spirit|105,107,92,70,90,100|Twisted Fate,Mastermind,Conqueror Aura|Hamon Lightning Overdrive;Hamon Counter;Sunlight Yellow Overdrive;Hamon Overdrive
 giorno|Giorno Giovanna|Nature/Reality|105,85,90,118,107,85|Hollow Rebirth,Spirit Ward,Mimic Essence|Gold Experience Parasite;Life Giver Bloom;Life Giver Touch;Gold Experience Growth
 spike|Spike Spiegel|Weapon/Martial|104,126,84,55,85,120|Adrenaline Rush,Precise Form,Mastermind|Gunfire Barrage;Swordfish Lunge;Jeet Kune Counter;Jeet Kune Do Jab
 kenshin|Himura Kenshin|Weapon/Martial|94,127,88,45,85,125|Flash Motion,Fatal Edge,Guardian Oath|Battojutsu Draw;Ryusosen Barrage;Amakakeru Hirameki;Counter Draw
-korosensei|Koro-sensei|Beast/Light|105,90,88,115,112,120|Flash Motion,Limitless Veil,Hollow Rebirth|Mach 20 Dash;Tentacle Jab;Mach 20 Burst Shot;Mach 20 Evasion Wall
+korosensei|Koro-sensei|Beast/Light|105,90,88,110,107,115|Flash Motion,Limitless Veil,Hollow Rebirth|Mach 20 Dash;Tentacle Jab;Mach 20 Burst Shot;Mach 20 Evasion Wall
 saiki|Kusuo Saiki|Psychic/Reality|79,45,90,113,120,110|Mirror Counter,Poker Face,Calm Flow|Psychokinetic Surge;Teleport Mirage Trap;Telekinetic Paralysis;Psychokinetic Shell
 rudeus|Rudeus Greyrat|Water/Earth|85,45,75,135,105,75|Precise Form,Calm Flow,Deadeye|Water Cannon Chant;Stone Cannon Chant;Quick Chant Bullets;Magic Overload Burst
 akane|Akane Tsunemori|Psychic/Tech|89,55,85,103,117,90|Mastermind,Calm Flow,Poker Face|Psycho-Pass Analysis;Dominator Eliminator;Public Safety Doctrine;Dominator Flash
-yato|Yato|Weapon/Spirit|106,124,83,85,90,115|Bloodlust,Flash Motion,Hollow Rebirth|Regalia Flicker;Sekki Spirit Bolt;Phantom Dash;Regalia Soul Drain
+yato|Yato|Weapon/Spirit|110,128,85,85,92,115|Bloodlust,Flash Motion,Hollow Rebirth|Regalia Flicker;Sekki Spirit Bolt;Phantom Dash;Regalia Soul Drain
 kizaru|Borsalino (Kizaru)|Light/Space|100,88,90,120,102,110|Flash Motion,Deadeye,Limitless Veil|Yata Mirror;Sacred Light Domain;Laser Barrage;Light Speed Kick
 griffith|Griffith|Shadow/Divine|77,75,80,109,110,105|Mirror Counter,Mastermind,Unbroken Soul|Femto's Gaze;Eclipse Domain;Crimson Eclipse;Rebirth
 hit|Hit|Time/Weapon|85,110,90,95,90,90|Flash Motion,Precise Form,Mastermind|Time Skip;Time Cage;Assassin Point;Pocket Time Strike
@@ -757,13 +761,13 @@ shikamaru|Shikamaru Nara|Shadow/Psychic|101,64,104,90,115,65|Mastermind,Calm Flo
 temari|Temari|Wind|88,75,75,111,96,100|Deadeye,Flash Motion,Precise Form|Dust Wind Flurry;Great Gale Tailwind;Cutting Breeze;Kamaitachi Storm
 hawks|Keigo Takami (Hawks)|Wind/Weapon|96,110,84,70,85,125|Flash Motion,Adrenaline Rush,Deadeye|Fierce Wings;Sky Current;Red Feather Rain;Hawk Dive
 ainz|Ainz Ooal Gown|Shadow/Spirit|110,55,105,130,125,55|Spirit Ward,Unbroken Soul,Iron Body|The Goal of All Life;Death Clock Decree;Grasp Heart;Fallen Down
-hidan|Hidan|Demon/Weapon|103,98,100,55,95,75|Hollow Rebirth,Iron Body,Final Curse|Jashin Ritual;Death Possession;Scythe Waltz;Jashin's Regeneration
+hidan|Hidan|Demon/Weapon|90,72,100,55,95,75|Hollow Rebirth,Iron Body,Final Curse|Jashin Ritual;Death Possession;Scythe Waltz;Jashin's Regeneration
 shigaraki|Tomura Shigaraki|Demon/Poison|95,115,85,105,80,90|Final Curse,Brute Impact,Iron Body|Five Finger Decay;Decay Domain;Disintegration Wave;Tenko's Rage
 tengen|Tengen Uzui|Sound/Light|92,111,81,70,85,115|Flash Motion,Fatal Edge,Precise Form|Cymbal Flurry;Festival Glow;Explosive Beads;Flashy Strike
 shinji|Shinji Ikari|Tech/Spirit|103,107,89,90,85,90|Rage Awakening,Rising Spirit,Guts|Progressive Knife Strike;AT Field;Positron Rifle Shot;Berserk Rampage
 mugen|Mugen|Martial/Weapon|90,115,75,45,75,115|Adrenaline Rush,Fatal Edge,Chaos Heart|Breakdance Kick;Reverse-Grip Slash;Street Brawl Flurry;Drunken Sway
 akame|Akame|Weapon/Poison|75,115,70,55,70,125|Weak Point,Flash Motion,Fatal Edge|Murasame Cut;Little War Horn;Instant Assassination;Executioner's Strike
-shinra|Shinra Kusakabe|Fire/Martial|85,105,80,100,80,115|Rising Spirit,Rival Fire,Flash Motion|Devil's Footprints;Rocket Boost Dash;Adolla Burst;Hero's Resolve
+shinra|Shinra Kusakabe|Fire/Martial|93,113,84,100,84,115|Rising Spirit,Rival Fire,Flash Motion|Devil's Footprints;Rocket Boost Dash;Adolla Burst;Hero's Resolve
 mikey|Mikey Sano|Martial/Shadow|78,100,80,60,80,115|Conqueror Aura,Last Resolve,Hawk Vision|Invincible Mikey Kick;Dark Impulse Rush;Tokyo Manji Pride;Lightning Roundhouse
 sebastian|Sebastian Michaelis|Demon/Weapon|87,106,91,95,90,115|Mastermind,Calm Flow,Precise Form|Silverware Barrage;Impeccable Tea Time;Hellhound Fury;Contractual Obligation
 maka|Maka Albarn|Spirit/Weapon|85,95,80,100,90,100|Nakama Bond,Calm Flow,Hawk Vision|Maka Chop;Scythe Spin Slash;Witch Hunter;Soul Resonance
@@ -785,12 +789,12 @@ revy|Revy (Two Hands)|Weapon/Fire|74,108,70,65,70,110|Deadeye,Hawk Vision,Bloodl
 hyakkimaru|Hyakkimaru|Weapon/Demon|77,105,80,50,90,100|Reclaimed Body,Guts,Spirit Ward|Hellblade Slash;Prosthetic Arm Cannon;Soul Sight;Reclaim Strike
 king|King|Martial/Psychic|107,114,85,65,75,100|King Engine,Mistaken Legend,Gamer Reflex|Hidden Fist of the Strongest;Gamer's Dash;Button Mash Combo;Terrifying Presence
 buggy|Buggy|Weapon/Fire|92,86,76,95,75,85|Chop-Chop Immunity,Clown's Fortune,Flashy Showman|Buggy Ball Cannon;Bara Bara Slash;Reckless Circus Charge;Flashy Smokescreen
-x|X|Psychic/Reality|90,85,90,105,90,110|Reality Snap|Finger Snap;Coin Flip;Frame Skip;Zero Effort
-lucky_cyan|Lucky Cyan|Light/Lightning|85,60,75,100,85,95|Jackpot Aura|Lucky Strike;Loaded Dice;Rigged Game;Jackpot
-little_johnny|Little Johnny|Spirit/Beast|95,60,75,60,75,55|Soulbonding|Soul Crusher;Beast Rampage;Unchained Roar;Devour
+x|X|Psychic/Reality|90,85,80,105,80,110|Reality Snap|Finger Snap;Coin Flip;Frame Skip;Zero Effort
+lucky_cyan|Lucky Cyan|Light/Lightning|95,60,75,75,95,75|Jackpot Aura|Lucky Strike;Loaded Dice;Rigged Game;Jackpot
+little_johnny|Little Johnny|Spirit/Beast|112,60,75,60,75,72|Soulbonding|Soul Crusher;Beast Rampage;Unchained Roar;Devour
 chopper|Tony Tony Chopper|Beast/Nature|104,103,80,65,85,90|Monster Point,Doctor's Orders,Snow Reindeer|Emergency Medicine;Guard Point;Heavy Gong;Monster Point Crush
-jinbe|Jinbe|Water/Martial|120,105,105,70,95,60|Fish-Man Instinct,Sea Karate Mastery,Loyal Heart|Fish-Man Karate;Vagabond Drill;Ocean Current Throw;Water Shot
-reiner|Reiner Braun|Earth/Martial|116,110,66,49,94,66|Armored Titan,Guts,Guardian Oath|Armored Charge;Shoulder Tackle;Hardened Armor Wall;Steam Regeneration
+jinbe|Jinbe|Water/Martial|105,98,100,70,95,60|Fish-Man Instinct,Sea Karate Mastery,Loyal Heart|Fish-Man Karate;Vagabond Drill;Ocean Current Throw;Water Shot
+reiner|Reiner Braun|Earth/Martial|106,110,60,49,94,66|Armored Titan,Guts,Guardian Oath|Armored Charge;Shoulder Tackle;Hardened Armor Wall;Steam Regeneration
 annie|Annie Leonhart|Martial/Ice|105,99,93,72,88,115|Female Titan,Weak Point,Poker Face|Crystal Spike Eruption;Scream of the Female Titan;Hardened Leg Kick;Crystal Cocoon
 ymir|Ymir|Beast/Martial|119,139,92,44,88,77|Jaw Titan,Adrenaline Rush,Last Resolve|Crushing Bite;Jaw Pounce;Claw Flurry;Titan Regeneration
 armin|Armin Arlert|Fire/Psychic|93,50,83,121,60,88|Colossal Titan,Mastermind,Calm Flow|Colossal Steam Burst;Genius Gambit;Scalding Steam Veil;Silver Tongue Negotiation
@@ -801,9 +805,10 @@ yoruichi|Yoruichi Shihouin|Shadow/Martial|68,90,62,50,70,120|Flash Motion,Precis
 kuroko|Tetsuya Kuroko|Shadow/Neutral|78,45,72,112,98,105|Precise Form,Poker Face,Calm Flow|Vanishing Drive;Phantom Shot;Ignite Pass Kai;Misdirection
 choji|Choji Akimichi|Earth/Martial|130,125,100,30,90,45|Guts,Iron Body,Mastermind|Human Boulder;Spiked Human Boulder;Partial Expansion Hammer;Butterfly Mode
 broly|Broly|Energy/Martial|130,143,95,75,90,42|Last Resolve,Bloodlust,Mastermind|Eraser Cannon;Gigantic Meteor;Gigantic Fist Barrage;Legendary Rage
-whitebeard|Edward Newgate (Whitebeard)|Earth/Weapon|130,115,95,75,90,35|Conqueror Aura,Ruthless Pride,Thrill of Battle|Gura Gura Quake;Bisento Slash;Shockwave Tsunami;Emperor's Haki
+whitebeard|Edward Newgate (Whitebeard)|Earth/Weapon|120,109,95,75,90,35|Conqueror Aura,Ruthless Pride,Thrill of Battle|Gura Gura Quake;Bisento Slash;Shockwave Tsunami;Emperor's Haki
 kaido|Kaido|Beast/Fire|140,130,95,60,85,35|Iron Body,Guardian Oath,Mastermind|Thunder Bagua;Blast Breath;Dragon Tail Smash;Immortal Dragon Body
 loid|Loid Forger|Psychic/Weapon|85,100,78,80,92,105|Master Spy,Poker Face,Mastermind|Smoke Bomb;Mind Games;Mission Accomplished;Concussion Shot
+orihime|Orihime Inoue|Spirit/Light|105,45,90,110,120,80|Nakama Bond,Hollow Rebirth,Calm Flow|Phenomenon Rejection;Tri-Link Aegis;Refraction Guard;Solitary Slash
 gaara|Gaara|Earth/Wind|100,90,115,105,95,70|One-Tail Chakra,Absolute Defense,Desert Graveyard|Sand Coffin;Sand Tsunami;Sand Burial;Sandstorm of Grain
 `;
 
@@ -835,7 +840,7 @@ const ANIME_RAW=`To Be Hero X|tbhx;to be hero:x lucky_cyan little_johnny
 Dragon Ball|dbz;dbs;dragon ball z;dragon ball super:goku vegeta gohan frieza piccolo hit broly
 Naruto|naruto shippuden;shippuden:naruto gaara sasuke itachi kakashi madara hinata shikamaru temari hidan choji
 One Piece|op;wano:luffy zoro uta sanji ace shanks kizaru buggy chopper jinbe whitebeard kaido
-Bleach|tybw:ichigo rukia aizen byakuya kenpachi yoruichi
+Bleach|tybw:ichigo rukia aizen byakuya kenpachi yoruichi orihime
 Demon Slayer|kimetsu no yaiba;kny:tanjiro shinobu nezuko zenitsu inosuke rengoku tengen
 One Punch Man|opm:saitama genos king
 Fairy Tail|ft:gray natsu erza lucy

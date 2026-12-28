@@ -50,7 +50,7 @@ const order=async(aName,aMoves,aAb,dMoves,dSpe,dAb)=>{
   // ---- Mind Games: Time Cage effect and Master Spy ----
   {const a=mk({name:'Att',ability:'Master Spy',stats:[1000,100,100,100,100,10],moveNames:['Mind Games']}),d=mk({name:'Def',stats:[1000,100,100,100,100,200],moveNames:['Bored Jab']});
    const b=duel(a,d);b.choice=[{kind:'move',i:0},{kind:'move',i:0}];const r=await withRandomAsync(0,()=>E.step(b));
-   t.eq(b.trickRoom,4,'Mind Games: 5 turns, 4 left after the turn it was used');t.ok(r.logs.some(l=>/Mind Games twists the battlefield: Time Cage reverses Speed order for 5 turns/.test(l)),'Mind Games: the log announces it');
+   t.eq(b.trickRoom,5,'Mind Games: 6 turns, 5 left after the turn it was used');t.ok(r.logs.some(l=>/Mind Games twists the battlefield: Time Cage reverses Speed order for 6 turns/.test(l)),'Mind Games: the log announces it');
    // next turn: the slower character (Loid) moves first
    const a2=mk({name:'Att',stats:[1000,100,100,100,100,10],moveNames:['Bored Jab']}),d2=mk({name:'Def',stats:[1000,100,100,100,100,200],moveNames:['Bored Jab']});
    const bb=duel(a2,d2,{trickRoom:4});bb.choice=[{kind:'move',i:0},{kind:'move',i:0}];const r2=await withRandomAsync(0,()=>E.step(bb));

@@ -152,7 +152,7 @@ for(const m of Object.values(moves)){
     }
   }
   else if(fx==='trickroom'){
-    const {a,d}=pair(m);const b=duel(a,d);useOnce(a,d,{b});t.eq(b.trickRoom,5,`${w}: Time Cage lasts 5 turns`);
+    const {a,d}=pair(m);const b=duel(a,d);useOnce(a,d,{b});t.eq(b.trickRoom,6,`${w}: Time Cage lasts 6 turns`);
     const sl=mk({name:'Slow',stats:[1000,100,100,100,100,10],moveNames:['Bored Jab']}),fa=mk({name:'Fast',stats:[1000,100,100,100,100,200],moveNames:['Bored Jab']});
     const bb=duel(sl,fa,{trickRoom:5});bb.choice=[{kind:'move',i:0},{kind:'move',i:0}];
     t.pending=(t.pending||[]).concat(withRandomAsync(0,()=>E.step(bb)).then(r=>{const i1=r.logs.indexOf('Slow uses Bored Jab.'),i2=r.logs.indexOf('Fast uses Bored Jab.');t.ok(i1>=0&&i1<i2,`${w}: the slower character moves first in Time Cage`);}));
@@ -250,6 +250,12 @@ for(const m of Object.values(moves)){
     {const {a,d}=pair(m);d.ability='Holy Vessel';useOnce(a,d);t.eq(a.hp,a.max,`${w}: Holy Vessel is immune to Bleed, so the user stays`);t.eq(d.status,null,`${w}: no Bleed on Holy Vessel`);}
     {const {a,d}=pair(m);d.shield=true;useOnce(a,d);t.eq(a.hp,a.max,`${w}: a shield blocks it and nothing is sacrificed`);}
   }
+  else if(fx==='sacko'){
+    {const {a,d}=pair(m);useOnce(a,d);t.eq(a.hp,0,`${w}: the user loses all its HP`);t.ok(d.hp<d.max,`${w}: deals damage first`);}
+    {const {a,d}=pair(m);d.shield=true;useOnce(a,d);t.eq(a.hp,a.max,`${w}: a shield means nothing is sacrificed`);}
+  }
+  else if(fx==='pr1ward'){const {a,d}=pair(m);useOnce(a,d);t.eq(a.ward,true,`${w}: raises the guard`);}
+  else if(fx==='hicrit'){const {a,d}=pair(m);let log=[];const b=duel(a,d);withRandom(0.2,()=>E.attack(a,d,0,x=>log.push(x),b,0));t.ok(log.includes('Critical hit!'),`${w}: crits on a roll that normally would not`);}
   else if(fx==='serious'){const {a,d}=pair(m);a.bored=2;useOnce(a,d);t.eq(a.bored,0,`${w}: spends Boredom`);}
   else if(fx==='bored'){const {a,d}=pair(m);useOnce(a,d);t.eq(a.bored,1,`${w}: gains Boredom`);}
   else if(fx==='void'){const {a,d}=pair(m);useOnce(a,d);t.eq(d.voided,2,`${w}: foe loses 2 moves`);}
@@ -279,13 +285,13 @@ for(const m of Object.values(moves)){
     else if(fx==='monster')need.push('120','80');
     else if(fx==='fakeout')need.push('Priority +1','flinch');
     else if(x=fx.match(/^first(\d+)$/))need.push(`power ${x[1]}`,`Power ${m.power}`);
-    else if(fx==='trickroom')need.push('5 turns');
+    else if(fx==='trickroom')need.push('6 turns');
     else if(fx==='tailwind')need.push('4 turns');
     else if(fx==='perish')need.push('3');
     else if(fx==='trap')need.push('4 turns');
     else if(fx==='coffin')need.push('3 turns','1/16');
     else if(fx==='burial')need.push('Double','trap');
-    else if(fx==='sand')need.push('1/8','8 turns');
+    else if(fx==='sand')need.push('1/8','7 turns');
     else if(fx==='eva+1')need.push('Evasion');
     else if(fx==='smoke')need.push('Evasion','Confusion');
     else if(fx==='sacbld')need.push('faints','Bleed');

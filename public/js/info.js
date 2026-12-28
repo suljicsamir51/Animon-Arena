@@ -24,10 +24,13 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(x=f.match(/^byhp(\d+)$/))return `Power is ${x[1]}% of the target's base HP stat (min 40, max 125); its current HP does not matter`;
  if(f==='lightfield')return '5 turns: Divine, Light, Spirit, Nature, Water, Wind and Cosmic deal 1.5× damage';
  if(f==='darkfield')return '5 turns: Shadow, Demon, Poison, Fire, Psychic, Beast and Reality deal 1.5× damage';
- if(f==='trickroom')return 'Reverses Speed order for 5 turns';
+ if(f==='trickroom')return 'Reverses Speed order for 6 turns';
+ if(f==='sacko')return 'Random power 100-125. The user loses all its HP after the hit';
+ if(f==='pr1ward')return 'Priority +1. The next attack that hits the user deals 50% less damage';
+ if(f==='hicrit')return 'High critical hit chance (+25%)';
  if(f==='coffin')return 'Traps the foe for 3 turns (1/16 HP damage per turn, no switching)';
  if(f==='burial')return 'Double damage against a trapped foe, then removes the trap';
- if(f==='sand')return 'Entry hazard on the foe side: each character switching in loses 1/8 max HP for 8 turns (does not stack)';
+ if(f==='sand')return 'Entry hazard on the foe side: each character switching in loses 1/8 max HP for 7 turns (does not stack)';
  if(f==='tailwind')return 'Doubles your entire team’s Speed for 4 turns';
  if(f==='perish')return 'Marks the target: it faints after 3 end-of-turn countdowns unless switched out';
  if(x=f.match(/^fix(\d+)$/))return `Deals about ${x[1]} fixed damage (ignores defense, scales slightly with the user's attack stat)`;
@@ -56,7 +59,7 @@ const EFFECT_CARDS=[
  {c:'#fef08a',i:'field/light-domain',n:'Light Domain',d:'Divine, Light, Spirit, Nature, Water, Wind and Cosmic moves deal 1.5x damage. Sacred Light Domain and Festival Glow create it.',t:['5 turns','Both sides']},
  {c:'#6d28d9',i:'field/dark-domain',n:'Dark Domain',d:'Shadow, Demon, Poison, Fire, Psychic, Beast and Reality moves deal 1.5x damage. Eclipse Domain and Decay Domain create it.',t:['5 turns','Both sides']},
  {c:'#d97706',i:'field/sandstorm',n:'Sandstorm of Grain',d:'Every character switching in on the affected side loses 1/8 max HP. It does not stack.',t:['8 turns','One side']},
- {c:'#0d9488',i:'field/time-cage',n:'Time Cage',d:'The slower character moves first. Move priority still comes before Speed. Using the move again cancels it.',t:['5 turns','Both sides']},
+ {c:'#0d9488',i:'field/time-cage',n:'Time Cage',d:'The slower character moves first. Move priority still comes before Speed. Using the move again cancels it.',t:['6 turns','Both sides']},
  {c:'#86efac',i:'field/sky-current',n:'Sky Current',d:'The SPE of the user\'s whole team is doubled.',t:['4 turns','x2 SPE']},
  {c:'#f97316',i:'status/flinch',n:'Flinch',d:'A flinched character loses its move for the turn (no PP is spent). Utsusemi and Vanishing Drive have priority +1 and make a foe that has not moved yet flinch. It lasts only for that turn, and Unbroken Soul is immune.',t:['1 turn','Priority +1 moves','Unbroken Soul is immune']},
  {c:'#dc2626',i:'log/hollow-mask',n:'Hollow Mode',d:'The first time Ichigo\'s HP drops below 50% he enters Hollow Mode: ATK and SPA x1.5 until the battle ends.',t:['ATK/SPA x1.5']},

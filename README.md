@@ -84,7 +84,7 @@ Anime-inspired turn-based battle game.
 - **New character: Loid Forger** (Spy x Family), Psychic/Weapon, HP/ATK/DEF/SPA/SPD/SPE 85/100/78/80/92/105. Abilities: **Master Spy** (default), Poker Face, Mastermind. Three status moves and one attack, so Master Spy is always paid for:
   - **Master Spy**: every status (non-damaging) move gets **+2 priority** (on top of its own). Switching (now priority 7) still goes first and Shield (+4 +2 = 6) is still ahead of a normal turn. Code: `movePrio()` in `engine.js`.
   - **Smoke Bomb** (Shadow, status, never misses, 10 PP, effect `smoke`): own Evasion +1 and the foe is confused. A shield or an existing status stops only the confusion; the Evasion boost still happens.
-  - **Mind Games** (Psychic, status, 5 PP, effect `trickroom`): reverses Speed order for 5 turns, the same effect as Time Cage and Shadow Trap Field, so it shows the same clock animation and "Time Cage" tab on both sides. With Master Spy it goes off before a +1 priority attack.
+  - **Mind Games** (Psychic, status, 5 PP, effect `trickroom`): reverses Speed order for 6 turns, the same effect as Time Cage and Shadow Trap Field, so it shows the same clock animation and "Time Cage" tab on both sides. With Master Spy it goes off before a +1 priority attack.
   - **Mission Accomplished** (Neutral, status, 1 PP, effect `sacbld`): the foe is inflicted with Bleed and Loid loses all his HP. If Bleed cannot be inflicted (the foe already has a status, Holy Vessel, a shield) it **fails and Loid stays**.
   - **Concussion Shot** (Weapon, physical, power 100, accuracy 90, 5 PP, priority +1): the only damaging move, STAB for Loid.
 - Picture added to `images.json`; Loid is under the hidden Spy x Family tag (search "spy x family", "loid").
@@ -268,7 +268,7 @@ The server re-validates every team (5 unique characters, valid abilities), sanit
 - **Eclipse Domain / Decay Domain:** lasts 5 turns. Dark-empowered types: Shadow, Demon, Poison, Fire, Psychic, Beast and Reality.
 - **Multi-hit moves** are shown one hit at a time (e.g. -25, -25, -25). The engine records the target's HP after every hit and the server sends one frame per hit.
 - Each arena type list contains 7 types; no type appears in both lists. Empowered attacks deal 1.5× damage.
-- **Time Cage:** reverses Speed-based move order for 5 turns. Move priority still takes precedence.
+- **Time Cage:** reverses Speed-based move order for 6 turns. Move priority still takes precedence.
 - **Sky Current:** doubles the user's entire team's Speed for 4 turns.
 - **Death Mark:** the marked active character's counter goes 2 → 1 → 0 at the end of turns. At 0 it faints. Switching that character out clears the mark. Death Mark does not prevent switching.
 

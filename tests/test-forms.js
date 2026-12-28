@@ -7,7 +7,7 @@ const gray=chars.gray,lucy=chars.lucy;
 // ---- data ----
 t.ok(!!gray&&gray.name==='Gray Fullbuster','Gray exists');
 t.eq(gray.types,['Ice','Demon'],'Gray is Ice/Demon');
-t.ok(gray.stats[3]>110,'Gray SPA is above 110');
+t.ok(gray.stats[3]>=85,'Gray SPA is at least 85');
 t.eq(gray.abilities[0],'Ice Devil Slayer Magic','Ice Devil Slayer Magic is his default ability');
 t.eq(gray.moves.map(n=>moves[n].type),['Weapon','Ice','Martial','Ice'],'basic move types');
 t.eq(D.DEVIL_MOVES['Ice Devil Slayer Magic'].length,4,'four Devil moves');
@@ -66,7 +66,7 @@ for(const [id,ab,k] of [['eren','Attack Titan','atk'],['reiner','Armored Titan',
 {const a=g({moveNames:['Ice-Make: Wall']});a.hp=10;useOnce(a,foe(['Neutral']));t.eq(a.hp,10+Math.floor(a.max*0.1),'Wall heals 10%');t.eq(a.mod,{stat:'def',stage:2},'and gives DEF +2');}
 // ---- Gray's Devil moves (v33 numbers) ----
 {const m=moves;
- t.eq([m['Glittering Ice'].power,m['Glittering Ice'].type],[110,'Ice'],'Glittering Ice: Ice, power 110');
+ t.eq([m['Glittering Ice'].power,m['Glittering Ice'].type],[100,'Ice'],'Glittering Ice: Ice, power 100');
  t.eq([m["Ice Devil's Zeroth Destruction Bow"].type,m["Ice Devil's Zeroth Destruction Bow"].power,m["Ice Devil's Zeroth Destruction Bow"].fx],['Ice',80,'frz100'],'Zeroth Destruction Bow: Ice, power 80, inflicts Freeze');
  t.eq([m["Ice Devil's Zeroth Destruction Fist"].type,m["Ice Devil's Zeroth Destruction Fist"].power,m["Ice Devil's Zeroth Destruction Fist"].fx],['Martial',25,'hit2-5'],'Zeroth Destruction Fist: Martial, power 25, 2 to 5 hits');
  t.eq(m["Ice Devil's Laughter"].power,80,"Ice Devil's Laughter: power 80");}

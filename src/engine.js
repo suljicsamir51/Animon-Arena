@@ -79,7 +79,7 @@ const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Spirit Ward'))hurt(c,d,log);};
 
 function enter(side,i,foe,log,quiet){
   const old=side.team[side.active];
-  if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=old.sprung=old.flinch=false;old.intim=0;old.stacks=0;old.tired=old.infUsed=false;old.voided=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
+  if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.ward=old.shield=old.prot=old.sprung=old.flinch=false;old.intim=0;old.stacks=0;old.tired=old.infUsed=false;old.voided=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
   side.active=i;const c=side.team[i];c.guard=true;c.opening=true;c.flinch=false;c.switched=true;log(`${side.name} sends out ${c.name}.`);
   if(c.sub&&!c.subShown){c.subShown=true;log(`${c.name}'s Fish-Man Instinct awakens: ${c.sub}!`);}
   if(side.sand&&c.hp>0){log(`${c.name} is hit by the Sandstorm of Grain!`);indirect(c,c.max/8,log);}
@@ -173,8 +173,8 @@ function use(a,d,i,log,b,side){
     log(`${b.arena.kind} Domain surrounds the battlefield for 5 turns!`);return m;
   }
   if(fx==='trickroom'){
-    b.trickRoom=b.trickRoom>0?0:5;
-    log(b.trickRoom>0?(m.name==='Mind Games'?'Mind Games twists the battlefield: Time Cage reverses Speed order for 5 turns!':'Time Cage reverses Speed order for 5 turns!'):'The distorted time field fades.');return m;
+    b.trickRoom=b.trickRoom>0?0:6;
+    log(b.trickRoom>0?(m.name==='Mind Games'?'Mind Games twists the battlefield: Time Cage reverses Speed order for 6 turns!':'Time Cage reverses Speed order for 6 turns!'):'The distorted time field fades.');return m;
   }
   if(fx==='tailwind'){
     b.tailwind[side]=4;a.team.forEach(c=>c.tailwind=4);
@@ -186,7 +186,7 @@ function use(a,d,i,log,b,side){
   if(fx==='sand'){   // entry hazard on the foe's side (Mirror Counter sends it back); it never stacks
     const t=b.p[d.hp>0&&has(d,'Mirror Counter')?side:1-side];
     if(t.sand)log('It failed: the Sandstorm of Grain is already there.');
-    else{t.sand=8;log(`A Sandstorm of Grain surrounds ${t.name}'s side of the field!`);}
+    else{t.sand=7;log(`A Sandstorm of Grain surrounds ${t.name}'s side of the field!`);}
     return m;}
   if(d.hp<=0)return log('No target.'),m;
   if(d.shield)return log(`${d.name} blocks the attack with a shield.`),m;
@@ -220,6 +220,7 @@ function use(a,d,i,log,b,side){
   let pw=m.power;const bh=fx.match(/^byhp(\d+)$/),first=fx.match(/^first(\d+)$/);
   if(bh)pw=Math.max(40,Math.min(125,Math.round(d.stats[0]*bh[1]/100)));
   else if(fx==='monster')pw=a.form==='monster'?120:80;
+  else if(fx==='sacko')pw=100+Math.floor(rnd(26));   // Shadow Neck Bind: random power 100-125
   else if(first)pw=!d.acted?+first[1]:m.power;   // firstN: power N when the user moves before the target (the target has not acted yet this turn, a foe that just switched in counts too)
   // Zero Effort: +75 power for every positive stat stage of the target (forms and stacks do not count), at most two
   if(fx==='zero')pw+=75*Math.min(2,Math.max(0,d.mod?d.mod.stage:0)+Math.max(0,d.ev)+Math.max(0,d.ac));
@@ -249,7 +250,7 @@ function use(a,d,i,log,b,side){
       if(has(a,'Ruthless Pride')&&pw>=100)dmg*=1.25;
       if(has(a,'Precise Form')&&pw<=60)dmg*=1.5;
       if(has(a,'Last Resolve')&&a.hp<a.max/4)dmg*=1.3;
-      if(!has(d,'Hero Hide')&&chance(a.crit+(has(a,'Hawk Vision')?20:0))){dmg*=a.critx+(has(a,'Fatal Edge')?0.25:0);log('Critical hit!');if(has(d,'Rage Awakening'))boost(d,'atk',1,log);}
+      if(!has(d,'Hero Hide')&&chance(a.crit+(has(a,'Hawk Vision')?20:0)+(fx==='hicrit'?25:0))){dmg*=a.critx+(has(a,'Fatal Edge')?0.25:0);log('Critical hit!');if(has(d,'Rage Awakening'))boost(d,'atk',1,log);}
     }
     if(a.form==='ultra')dmg*=2;
     if(buried)dmg*=2;
@@ -258,6 +259,7 @@ function use(a,d,i,log,b,side){
     if(d.tired&&has(d,'Crimson Demon'))dmg*=0.5;
     if(a.sub==='Fish-Man Strength'&&phys)dmg*=1.25;
     if(guard&&n===0)dmg*=0.5;
+    if(d.ward)dmg*=0.5;
     if(has(d,'Chop-Chop Immunity')&&pw>=100)dmg*=0.5;
     if(d.sub==="Ocean's Protection")dmg*=0.8;
     if(has(d,'Iron Body'))dmg*=0.8;
@@ -266,6 +268,8 @@ function use(a,d,i,log,b,side){
     if(has(d,'Guts')&&d.hp===d.max&&dmg>=d.hp)dmg=d.hp-1;
     const before=d.hp;hurt(d,dmg,log);total+=before-d.hp;trace.push(d.hp);
   }
+  d.ward=false;   // Refraction Guard softens one attack only (every hit of it)
+  if(fx==='pr1ward'&&a.hp>0){a.ward=true;log(`${a.name} raises a Refraction Guard!`);}
   if(trace.length>1&&b)b.trace={t:d,hp:trace,snap};
   if(d.hp&&total&&has(d,'Mimic Essence'))d.types=[m.type];
   if(total>0&&has(d,'Mirror Trap')&&!d.sprung&&a.hp>0){d.sprung=true;log(`${d.name}'s Mirror Trap reflects the attack!`);indirect(a,a.max/6,log);}
@@ -297,6 +301,8 @@ function use(a,d,i,log,b,side){
   if(!d.hp){if(has(a,'Bloodlust'))boost(a,'atk',1,log);if(has(a,'Reclaimed Body'))heal(a,a.max/4,log);if(has(a,'Rising Spirit'))boost(a,'spe',1,log);if(has(d,'Final Curse'))indirect(a,a.max/4,log);}
   const rc=fx.match(/^recoil(\d+)$/);   // recoil: a share of the damage actually dealt comes back (indirect damage, so Spirit Ward blocks it)
   if(rc&&total>0&&a.hp>0){log(`${a.name} is hurt by recoil!`);indirect(a,total*rc[1]/100,log);}
+  // Shadow Neck Bind: the user gives up all its HP once the attack has landed (a miss or a shield costs nothing)
+  if(fx==='sacko'&&a.hp>0){log(`${a.name} gives everything to the Shadow Neck Bind!`);hurt(a,a.hp,log);}
   return m;
 }
 
