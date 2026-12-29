@@ -404,7 +404,7 @@ function powBattle(m,foe,a){
 function render(s){
   const a=s.you.team[s.you.active],foe=s.foe.c;foeNow=foe;meNow=a;
   showFighters({foe:s.foe,you:a},s);teams(s);fxLayers(s);
-  const act=(kind,i)=>{out({t:'choice',kind,i});lock();};
+  const act=(kind,i)=>{out({t:'choice',kind,i,turn:s.turn});lock();};
   // Frostbite: status moves cannot be used. When nothing is left to use (no PP, or only blocked status moves) Last Stand takes over.
   const can=s.need&&!s.result,forced=a.hp<=0||!s.need,frost=a.status==='chl';
   const isBlk=n=>frost&&D.moves[n]&&D.moves[n].cat==='X';

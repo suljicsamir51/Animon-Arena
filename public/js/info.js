@@ -27,6 +27,7 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(f==='trickroom')return 'Reverses Speed order for 6 turns';
  if(f==='sacko')return 'Random power 100-125. The user loses all its HP after the hit';
  if(f==='pr1ward')return 'Priority +1. The next attack that hits the user deals 50% less damage';
+ if(f==='emergency')return 'Power rises to 115 while the user is below 50% HP';
  if(f==='hicrit')return 'High critical hit chance (+25%)';
  if(f==='coffin')return 'Traps the foe for 3 turns (1/16 HP damage per turn, no switching)';
  if(f==='burial')return 'Double damage against a trapped foe, then removes the trap';

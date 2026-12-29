@@ -203,7 +203,8 @@ function use(a,d,i,log,b,side){
     else{t.sand=7;log(`A Sandstorm of Grain surrounds ${t.name}'s side of the field!`);}
     return m;}
   if(d.hp<=0)return log('No target.'),m;
-  if(d.shield)return log(`${d.name} blocks the attack with a shield.`),m;
+  const warp=m.cat!=='X'&&has(a,'Warped Fist');   // Leorio: damaging moves ignore shields, Infinity and Refraction Guard
+  if(d.shield){if(!warp)return log(`${d.name} blocks the attack with a shield.`),m;log(`${a.name}'s Warped Fist strikes through the shield!`);}
   if(a.boss&&(fx==='half'||fx==='erase')){
     const before=d.hp;hurt(d,d.max*(fx==='half'?0.5:1),log);log(`Damage: ${before-d.hp}.`);
     mirrorTrap(a,d,before-d.hp,log);finalCurse(a,d,log);
@@ -229,7 +230,7 @@ function use(a,d,i,log,b,side){
   // Anti-Magic (Asta): every special attack is negated completely: 0 damage and none of its side effects. Status moves and damage over time are not attacks and still work.
   if(m.cat==='S'&&has(d,'Anti-Magic'))return log(`${d.name}'s Anti-Magic nullifies ${m.name}!`),log('Damage: 0.'),m;
   if(m.cat!=='X'&&m.type==='Lightning'&&has(d,'Rubber Body'))return log(`${d.name}'s Rubber Body insulates against ${m.name}!`),log('Damage: 0.'),m;
-  if(m.cat==='P'&&has(d,'Infinity')){d.infUsed=!d.infUsed;if(d.infUsed)return log(`${d.name}'s Infinity stops ${m.name}!`),log('Damage: 0.'),m;}
+  if(m.cat==='P'&&!warp&&has(d,'Infinity')){d.infUsed=!d.infUsed;if(d.infUsed)return log(`${d.name}'s Infinity stops ${m.name}!`),log('Damage: 0.'),m;}
   const guard=d.guard&&has(d,'Guardian Oath');d.guard=false;
   const phys=m.cat==='P';
   // effective power: some moves depend on the target's BASE HP stat (never on its current HP) or on the user's form
@@ -240,6 +241,7 @@ function use(a,d,i,log,b,side){
   else if(first)pw=!d.acted?+first[1]:m.power;   // firstN: power N when the user moves before the target (the target has not acted yet this turn, a foe that just switched in counts too)
   // Zero Effort: +75 power for every positive stat stage of the target (forms and stacks do not count), at most two
   if(fx==='zero')pw+=75*Math.min(2,Math.max(0,d.mod?d.mod.stage:0)+Math.max(0,d.ev)+Math.max(0,d.ac));
+  if(fx==='emergency'&&a.hp<a.max/2){pw=115;log(`${a.name} fights on with everything he has!`);}
   if(fx==='serious'){pw=m.power+40*a.bored;a.bored=0;}
   if(fx==='bored'){a.bored=Math.min(3,a.bored+1);log(`${a.name}: Boredom ${a.bored}/3.`);}
   const buried=fx==='burial'&&d.trap>0;
@@ -275,7 +277,7 @@ function use(a,d,i,log,b,side){
     if(d.tired&&has(d,'Crimson Demon'))dmg*=0.5;
     if(a.sub==='Fish-Man Strength'&&phys)dmg*=1.4;
     if(guard&&n===0)dmg*=0.5;
-    if(d.ward)dmg*=0.5;
+    if(d.ward&&!warp)dmg*=0.5;
     if(has(d,'Chop-Chop Immunity')&&pw>=100)dmg*=0.5;
     if(d.sub==="Ocean's Protection")dmg*=0.7;
     if(has(d,'Iron Body'))dmg*=0.8;

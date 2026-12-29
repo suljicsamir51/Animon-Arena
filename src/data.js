@@ -2,7 +2,11 @@
 const CHART={Martial:['Neutral Weapon Ice Beast','Spirit Psychic Divine'],Weapon:['Martial Beast Nature','Tech Earth Time'],Fire:['Nature Ice Tech','Water Fire Earth'],Water:['Fire Earth Tech','Water Nature Lightning'],Earth:['Fire Lightning Poison','Nature Wind'],Wind:['Nature Poison Sound','Earth Lightning'],Lightning:['Water Wind Tech','Earth Nature Lightning'],Ice:['Wind Nature Beast','Fire Water Ice'],Nature:['Water Earth Sound','Fire Wind Poison'],Poison:['Nature Beast Martial','Earth Spirit Tech'],Beast:['Psychic Sound Poison','Weapon Spirit'],Psychic:['Martial Poison','Psychic Shadow Tech'],Spirit:['Spirit Psychic Demon','Shadow Neutral'],Demon:['Spirit Psychic Nature','Divine Light Demon'],Divine:['Demon Shadow Spirit','Cosmic Reality Divine'],Cosmic:['Divine Earth','Space Time'],Space:['Cosmic Sound','Time Reality'],Time:['Space Martial Cosmic','Time Reality'],Sound:['Psychic Ice Water','Space Sound'],Light:['Shadow Demon','Light Divine Fire'],Shadow:['Light Psychic Spirit','Shadow Divine'],Tech:['Ice Earth Beast','Water Lightning Reality'],Energy:['Tech Weapon Space','Energy Earth'],Reality:['Time Tech Energy','Reality Divine'],Neutral:['Space Time Reality','Earth']};
 
 // Name|Type|P/S/X|power|acc|pp|effects
-const MOVES=`Sand Coffin|Earth|P|60|85|10|coffin
+const MOVES=`Remote Uppercut|Martial|P|85|100|15|hicrit
+Switchblade Feint|Weapon|P|55|100|10|pr2
+Surgical Extraction|Neutral|X|0|0|8|heal
+Nen Emergency Strike|Spirit|P|75|100|10|emergency
+Sand Coffin|Earth|P|60|85|10|coffin
 Sand Tsunami|Earth|S|90|95|10|spe-1:33
 Sand Burial|Earth|P|80|100|15|burial
 Sandstorm of Grain|Earth|X|0|0|10|sand
@@ -680,6 +684,7 @@ rukia|Rukia|Ice/Spirit|80,80,75,110,100,90|Poker Face|White Moon Freeze;Tsugi no
 madoka|Madoka|Cosmic/Reality|91,50,85,111,105,80|Spirit Ward|Comet Arrow;Witch Labyrinth;Hope Restoration;Law of Cycles Wave
 gon|Gon Freecss|Martial/Nature|99,117,87,70,75,95|Rising Spirit,Fatal Edge,Rage Awakening|Jajanken Rock;Jajanken Paper;Jajanken Scissors;Wild Sense
 killua|Killua Zoldyck|Lightning/Shadow|61,89,65,95,75,130|Flash Motion,Hawk Vision,Adrenaline Rush|Narukami Bolt;Godspeed;Snake Awakens;Rhythm Step
+leorio|Leorio Paradinight|Martial/Spirit|110,118,90,72,95,85|Warped Fist|Remote Uppercut;Switchblade Feint;Surgical Extraction;Nen Emergency Strike
 lawliet|L Lawliet|Psychic/Neutral|85,65,90,105,110,85|Mastermind,Poker Face,Calm Flow|Deduction;Capoeira Kick;Handcuffs;Sweet Break
 edward|Edward Elric|Earth/Tech|85,100,90,100,80,85|Style Mastery,Brute Impact,Rival Fire|Alchemy Spires;Automail Blade;Transmute Wall;Earth Fist
 mustang|Roy Mustang|Fire/Wind|78,60,75,128,95,80|Deadeye,Last Resolve,Weak Point|Snap Ignition;Flame Alchemy;Oxygen Control;Pyrotechnic Smoke
@@ -854,7 +859,7 @@ Solo Leveling|ore dake level up na ken:jinwoo
 My Hero Academia|mha;boku no hero academia;bnha:allmight deku bakugo todoroki hawks shigaraki endeavor
 Gintama|:gintoki
 Puella Magi Madoka Magica|madoka magica;pmmm:madoka
-Hunter x Hunter|hxh;hunter hunter:gon killua hisoka kurapika
+Hunter x Hunter|hxh;hunter hunter:gon killua hisoka kurapika leorio
 Death Note|dn:lawliet light
 Fullmetal Alchemist|fma;fmab;brotherhood:edward mustang
 Code Geass|cg;lelouch of the rebellion:lelouch cc
@@ -940,6 +945,7 @@ Object.assign(INFO,{
  'Master of the Sea':'First time HP drops below 50%: DEF is maxed (+3 stages)'
 });
 Object.assign(INFO,{
+ 'Warped Fist':'Damaging moves strike through Protect-style shields, Refraction Guard and Infinity for full damage. Status moves are still blocked',
  'Attack Titan':'First time HP drops below 75%: becomes the Attack Titan until the battle ends (ATK at maximum, x2.5, same as +3 stages)',
  'Armored Titan':'First time HP drops below 75%: becomes the Armored Titan until the battle ends (DEF at maximum, x2.5, same as +3 stages)',
  'Female Titan':'First time HP drops below 75%: becomes the Female Titan until the battle ends (SPA x2.5, same as +3 stages)',

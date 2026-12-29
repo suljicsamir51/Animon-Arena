@@ -6,7 +6,7 @@ const FX=[/^(exhaust|void|serious|bored|sale|mana)$/,/^(snap|zero|heal25|flinch3
   /^(atk|def|spa|spd|spe|accu)-\d$/,/^(atk|def|spa|spd|spe)-\d:\d+$/,
   /^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear|bln)(\d+)?$/,
   /^(heal|talk|snore|shield|trap|perish|lightfield|darkfield|trickroom|tailwind|eva\+1|coffin|burial|sand|monster|smoke|sacbld)$/,
-  /^drain\d*$/,/^recoil\d+$/,/^byhp\d+$/,/^first\d+$/,/^fakeout$/,/^(sacko|pr1ward|hicrit)$/
+  /^drain\d*$/,/^recoil\d+$/,/^byhp\d+$/,/^first\d+$/,/^fakeout$/,/^(sacko|pr1ward|hicrit|emergency)$/
 ];
 function checkData({chars,moves,CHART,INFO,ISSUES=[],INSTINCTS=[],TITANS={},ANIME=null,DEVIL_MOVES={}}){
   const errors=[...ISSUES],warnings=[];

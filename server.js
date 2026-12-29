@@ -114,6 +114,7 @@ function finish(b,logs,winner,skip){
 }
 function choose(ws,c,auto){
   const b=ws.b;if(!b||b.over)return;
+  if(c&&c.turn!==undefined&&c.turn!==b.turn)return;   // late click from an earlier turn
   const i=ws.i,s=b.p[i],a=s.team[s.active];
   if(!b.need[i]||!c||typeof c!=='object'||!Number.isInteger(c.i)||c.i<-1||c.i>4)return;
   if(c.kind!=='switch'&&c.kind!=='move')return;

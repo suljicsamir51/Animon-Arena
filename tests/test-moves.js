@@ -255,6 +255,8 @@ for(const m of Object.values(moves)){
     {const {a,d}=pair(m);d.shield=true;useOnce(a,d);t.eq(a.hp,a.max,`${w}: a shield means nothing is sacrificed`);}
   }
   else if(fx==='pr1ward'){const {a,d}=pair(m);useOnce(a,d);t.eq(a.ward,true,`${w}: raises the guard`);}
+  else if(fx==='emergency'){const hit=low=>{const {a,d}=pair(m),log=[];if(low)a.hp=Math.floor(a.max/3);E.attack(a,d,0,x=>log.push(x),duel(a,d),0);return log.join('|');};
+    t.ok(!/everything he has/.test(hit(false))&&/everything he has/.test(hit(true)),`${w}: stronger only below 50% HP`);}
   else if(fx==='hicrit'){const {a,d}=pair(m);let log=[];const b=duel(a,d);withRandom(0.2,()=>E.attack(a,d,0,x=>log.push(x),b,0));t.ok(log.includes('Critical hit!'),`${w}: crits on a roll that normally would not`);}
   else if(fx==='serious'){const {a,d}=pair(m);a.bored=2;useOnce(a,d);t.eq(a.bored,0,`${w}: spends Boredom`);}
   else if(fx==='bored'){const {a,d}=pair(m);useOnce(a,d);t.eq(a.bored,1,`${w}: gains Boredom`);}
