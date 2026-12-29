@@ -19,6 +19,7 @@ function stat(c,k,skip){
   if(k==='atk'&&c.status==='brn')v*=BURN_ATK;
   if(k==='spa'&&c.status==='seal')v*=SEAL_SPA;
   if((k==='atk'||k==='spa')&&c.status==='fear')v*=0.8;
+  if(k==='atk'&&c.status&&has(c,'Battle Spirit'))v*=1.5;
   if(k==='spe'){if(c.status==='par'&&!has(c,'Adrenaline Rush'))v*=0.5;if(has(c,'Flash Motion'))v*=1.25;if(c.tailwind>0)v*=2;}
   if(k==='atk'&&has(c,'Oni Blood')&&c.hp<c.max/2)v*=1.5;
   if(titan)v*=2.5;   // maximum, the same as +3 stages
@@ -47,6 +48,7 @@ function setStage(c,k,n,log){
   const cur=c.mod&&c.mod.stat===k?c.mod.stage:0,s=Math.max(-3,Math.min(3,cur+n));
   if(c.mod&&c.mod.stat!==k)log(`${c.name}: ${SN[c.mod.stat]} ${c.mod.stage>0?'+':''}${c.mod.stage} is replaced (only one stat can be changed at a time).`);
   c.mod=s?{stat:k,stage:s}:null;
+  if(!(k==='spe'&&s>0))c.gear=false;   // Gear Second lasts only while its SPE boost is active
   log(`${c.name}: ${SN[k]} ${s>0?'+':''}${s}`);
 }
 function boost(c,k,n,log,foe){n=change(c,k,n,log,foe);if(!n)return;setStage(c,k,n,log);}
@@ -59,7 +61,7 @@ function inflict(c,st,log){
   log(`${c.name} is afflicted with ${NAMES[st]}!`);return true;
 }
 function hurt(c,n,log){if(c.hp<=0)return;n=Number.isFinite(n)?n:1;c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(n)));
-  if(!c.hp){log(`${c.name} fainted!`);c.status=c.mod=null;return;}
+  if(!c.hp){log(`${c.name} fainted!`);c.status=c.mod=null;c.gear=false;return;}
   if(c.hp<c.max*0.75&&TITANS[c.ability]&&!c.form){   // Titan shift: once, the first time HP is below 75%; it stays until the battle ends, even after healing or switching
     c.form='titan';log(`${c.name} transforms into the ${c.ability}! ${SN[TITANS[c.ability]]} is now at its maximum (x2.5) until the battle ends.`);
   }
@@ -69,7 +71,7 @@ function hurt(c,n,log){if(c.hp<=0)return;n=Number.isFinite(n)?n:1;c.hp=Math.max(
     if(has(c,'Hollow Mode')&&!c.form){c.form='hollow';log(`${c.name} enters Hollow Mode! ATK and SPA x1.5 until the battle ends.`);}
     if(has(c,'Nine-Tails Chakra')&&!c.form){c.form='kurama';log(`${c.name} enters Kurama Mode! SPE and SPA x1.5.`);}
     if(has(c,'One-Tail Chakra')&&!c.form){c.form='shukaku';log(`${c.name} enters Shukaku Mode! SPE and SPD x1.5.`);}
-    if(c.sub==='Master of the Sea'&&!c.mastered){c.mastered=true;log(`${c.name}: Master of the Sea awakens!`);setStage(c,'def',1,log);}
+    if(c.sub==='Master of the Sea'&&!c.mastered){c.mastered=true;log(`${c.name}: Master of the Sea awakens!`);setStage(c,'def',3,log);}
   }
 }
 // Nakama Bond shares a quarter of a heal once: the shared heal (shared=true) does not trigger another share.
@@ -89,7 +91,7 @@ function mirrorTrap(a,d,dealt,log){if(dealt>0&&has(d,'Mirror Trap')&&!d.sprung&&
 
 function enter(side,i,foe,log,quiet){
   const old=side.team[side.active];
-  if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.ward=old.shield=old.prot=old.sprung=old.flinch=false;old.intim=0;old.stacks=0;old.tired=old.infUsed=false;old.voided=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
+  if(old&&old.hp>0){old.mod=null;old.gear=false;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.ward=old.shield=old.prot=old.sprung=old.flinch=false;old.intim=0;old.stacks=0;old.tired=old.infUsed=false;old.voided=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
   side.active=i;const c=side.team[i];c.guard=true;c.opening=true;c.flinch=false;c.switched=true;log(`${side.name} sends out ${c.name}.`);
   if(c.sub&&!c.subShown){c.subShown=true;log(`${c.name}'s Fish-Man Instinct awakens: ${c.sub}!`);}
   if(side.sand&&c.hp>0){log(`${c.name} is hit by the Sandstorm of Grain!`);strike(c,c.max/8,'Sandstorm',log);}
@@ -164,7 +166,7 @@ function use(a,d,i,log,b,side){
     if(m.name==='Toll of Arrogance'){a.toll=false;return heal(a,a.max*0.25,log),m;}
     if(fx==='gate'){const p=stat(d,'atk'),s=stat(d,'spa');if(p===s)log('Gate of Truth failed.');else maxStage(a,p>s?'def':'spd',3,log);return m;}
     if(fx==='curious')return maxStage(a,'atk',3,log),a.allOut=true,log(`${a.name}'s SPA is maxed too!`),m;
-    if(fx==='king'){d.mod=null;log(`${d.name}'s stat changes are erased.`);return heal(a,a.max*0.2,log),m;}
+    if(fx==='king'){d.gear=false;d.mod=null;log(`${d.name}'s stat changes are erased.`);return heal(a,a.max*0.2,log),m;}
   }
   if(fx==='heal25')return heal(a,a.max*0.25,log),m;
   if(fx==='snap'){
@@ -190,7 +192,9 @@ function use(a,d,i,log,b,side){
     b.tailwind[side]=4;a.team.forEach(c=>c.tailwind=4);
     log(`${a.name}'s team is carried by Sky Current! Speed doubled for 4 turns.`);return m;
   }
-  if(fx[0]==='+')return boost(a,fx.slice(1,-1),+fx.slice(-1),log),m;
+  if(fx[0]==='+'){boost(a,fx.slice(1,-1),+fx.slice(-1),log);
+    if(m.name==='Gear Second')a.gear=!!(a.mod&&a.mod.stat==='spe'&&a.mod.stage>0);
+    return m;}
   if(fx==='eva+1'){stage(a,'ev',1,log);return m;}
   if(fx==='smoke')stage(a,'ev',1,log);   // Smoke Bomb: own Evasion +1 first, then the foe is confused below (a shield or an existing status stops only the confusion)
   if(fx==='sand'){   // entry hazard on the foe's side (Mirror Counter sends it back); it never stacks
@@ -224,6 +228,7 @@ function use(a,d,i,log,b,side){
     return m;}
   // Anti-Magic (Asta): every special attack is negated completely: 0 damage and none of its side effects. Status moves and damage over time are not attacks and still work.
   if(m.cat==='S'&&has(d,'Anti-Magic'))return log(`${d.name}'s Anti-Magic nullifies ${m.name}!`),log('Damage: 0.'),m;
+  if(m.cat!=='X'&&m.type==='Lightning'&&has(d,'Rubber Body'))return log(`${d.name}'s Rubber Body insulates against ${m.name}!`),log('Damage: 0.'),m;
   if(m.cat==='P'&&has(d,'Infinity')){d.infUsed=!d.infUsed;if(d.infUsed)return log(`${d.name}'s Infinity stops ${m.name}!`),log('Damage: 0.'),m;}
   const guard=d.guard&&has(d,'Guardian Oath');d.guard=false;
   const phys=m.cat==='P';
@@ -245,7 +250,7 @@ function use(a,d,i,log,b,side){
     let dmg;
     if(fx.startsWith('fix'))dmg=+fx.slice(3)*Math.max(0.8,Math.min(1.15,a.stats[phys?1:3]/100))*arenaBoost;
     else{
-      const A=stat(a,phys?'atk':'spa',has(d,'Poker Face'));let D=stat(d,phys?'def':'spd',has(a,'Poker Face')||has(a,'Absolute Erasure'));
+      const A=stat(a,phys?'atk':'spa',has(d,'Poker Face'));let D=stat(d,phys?'def':'spd',has(a,'Poker Face')||has(a,'Absolute Erasure')||(m.name==="Conqueror's Haki"&&d.mod&&d.mod.stat==='def'&&d.mod.stage>0));
       if(has(a,'Brute Impact'))D/=1.3;
       if(has(a,'Mastermind')&&d.acted)D/=1.3;
       if(has(a,'Weak Point'))D*=0.75;
@@ -268,12 +273,14 @@ function use(a,d,i,log,b,side){
     if(d.trap>0&&has(a,'Desert Graveyard'))dmg*=1.3;
     if(phys&&has(d,'Absolute Defense'))dmg*=0.75;
     if(d.tired&&has(d,'Crimson Demon'))dmg*=0.5;
-    if(a.sub==='Fish-Man Strength'&&phys)dmg*=1.25;
+    if(a.sub==='Fish-Man Strength'&&phys)dmg*=1.4;
     if(guard&&n===0)dmg*=0.5;
     if(d.ward)dmg*=0.5;
     if(has(d,'Chop-Chop Immunity')&&pw>=100)dmg*=0.5;
-    if(d.sub==="Ocean's Protection")dmg*=0.8;
+    if(d.sub==="Ocean's Protection")dmg*=0.7;
     if(has(d,'Iron Body'))dmg*=0.8;
+    if(phys&&has(d,'Rubber Body'))dmg*=0.75;
+    if(phys&&a.gear)dmg*=1.25;
     if(has(d,'Thrill of Battle')&&d.hp<d.max/2)dmg*=0.75;
     if(has(d,'Limitless Veil')&&d.hp>d.max*0.75)dmg*=0.5;
     if(has(d,'Guts')&&d.hp===d.max&&dmg>=d.hp)dmg=d.hp-1;
@@ -322,6 +329,7 @@ function endTurn(c,log){
   if(c.status==='psn'){c.tox=Math.min(TOX_CAP,c.tox+1);strike(c,c.max*c.tox/16,NAMES.psn,log);}
   if(c.status==='bld'||c.status==='seal'||c.status==='brn')strike(c,c.max/DOT,NAMES[c.status],log);   // Burn, Bleed, Seal: 1/16 max HP at the end of every turn
   if(c.hp>0&&has(c,'Hollow Rebirth'))heal(c,c.max/16,log);
+  if(c.hp>0&&c.gear)strike(c,c.max/16,'Gear Second',log);
   c.flinch=false;
   if(c.intim>0)c.intim--;
   if(c.trap>0){c.trap--;strike(c,c.max/16,'trap',log);}

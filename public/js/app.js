@@ -229,6 +229,7 @@ const effMult=(type,defTypes)=>defTypes.reduce((m,d)=>{const r=D.chart[type];ret
 const EFL={4:'×4',2:'×2',.5:'×½',.25:'×¼'};
 const efBadge=(m,foe,atk)=>{
   if(m&&m.cat==='S'&&foe.ability==='Anti-Magic')return `<span class="ef q" title="Anti-Magic: special attacks do 0 damage to ${esc(foe.name)}">×0</span>`;
+  if(m&&m.cat!=='X'&&m.type==='Lightning'&&foe.ability==='Rubber Body')return `<span class="ef q" title="Rubber Body: immune to Lightning damage">×0</span>`;
   if(!m||m.cat==='X'||(m.fx||'').startsWith('fix'))return '';     // no damage formula, no type multiplier
   let e=effMult(m.type,foe.types);if(atk&&atk.ability==='Exorcist Eye'&&e<1)e=1;   // same rule as the engine
   if(e===1||!EFL[e])return '';

@@ -16,7 +16,7 @@ function withRng(f,fn){const o=Math.random;Math.random=f;try{return fn();}finall
 function easy(b,i){
   const s=b.p[i],a=s.team[s.active],f=b.p[1-i],d=f.team[f.active];
   if(a.hp<=0)return {kind:'switch',i:s.team.findIndex(alive)};
-  const score=n=>{const v=moves[n];if(v.cat==='S'&&d.ability==='Anti-Magic')return 0;if(v.fx==='sand')return f.sand?0:60;return v.cat==='X'?30+E.rnd(30):(v.power||90)*E.eff(v.type,d)*(a.types.includes(v.type)?1.5:1)*(0.8+E.rnd(0.4));};
+  const score=n=>{const v=moves[n];if(v.cat==='S'&&d.ability==='Anti-Magic')return 0;if(v.cat!=='X'&&v.type==='Lightning'&&d.ability==='Rubber Body')return 0;if(v.fx==='sand')return f.sand?0:60;return v.cat==='X'?30+E.rnd(30):(v.power||90)*E.eff(v.type,d)*(a.types.includes(v.type)?1.5:1)*(0.8+E.rnd(0.4));};
   const ok=new Set(E.usable(a));
   const best=a.moves.map((n,k)=>({k,v:ok.has(k)?score(n):-1})).sort((p,q)=>q.v-p.v)[0];
   return {kind:'move',i:best.v<0?-1:best.k};
@@ -133,7 +133,7 @@ function useless(v,k){
   const a=act(v,0),d=act(v,1),m=moves[a.moves[k]],fx=m.fx.split(' ')[0];
   if(fx==='talk'||fx==='snore')return a.status!=='slp';
   if(fx==='sacko')return a.hp/a.max>0.35;   // self-KO move: only worth it when nearly down
-  if(m.cat!=='X')return m.cat==='S'&&E.has(d,'Anti-Magic');
+  if(m.cat!=='X')return (m.cat==='S'&&E.has(d,'Anti-Magic'))||(m.type==='Lightning'&&E.has(d,'Rubber Body'));
   const st=fx.match(STATUS_FX),hp=a.hp/a.max,mir=E.has(d,'Mirror Counter');
   if(st)return mir||!!d.status||immune(d,st[1]);
   if(fx==='sacbld')return mir||!!d.status||immune(d,'bld')||hp>0.3;

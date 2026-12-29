@@ -27,9 +27,10 @@ Chidori|Lightning|P|90|95|15|par30
 Fireball Jutsu|Fire|S|85|100|15|brn20
 Amaterasu|Fire|S|100|85|5|brn100
 Sharingan Gaze|Psychic|X|0|90|10|fear
-Gum Pistol|Martial|P|85|100|15|
-Gatling|Martial|P|25|90|10|hit2-5
-Gear Second|Energy|X|0|0|10|+spe2
+Gum Pistol|Martial|P|90|100|10|
+Gatling|Martial|P|25|90|10|hit2-6
+Gear Second|Martial|X|0|0|10|+spe2
+Conqueror's Haki|Spirit|P|100|85|8|fear33
 Haki Slam|Spirit|P|100|85|8|fear30
 Santoryu|Weapon|P|35|95|10|hit3-3
 Flying Slash|Wind|P|80|100|15|bld30
@@ -655,7 +656,7 @@ const CHARS=`goku|Goku|Martial/Energy|98,105,95,99,95,98|Oni Blood|Kamehameha;Ki
 vegeta|Vegeta|Energy/Martial|85,108,88,122,82,100|Last Resolve|Final Flash;Galick Kick;Big Bang Attack;Prince's Pride
 naruto|Naruto|Wind/Beast|113,99,84,100,85,90|Hollow Rebirth|Rasengan;Shadow Clones;Senjutsu Recovery;Gamabunta Drop
 sasuke|Sasuke|Lightning/Fire|59,100,70,96,75,115|Hawk Vision|Chidori;Fireball Jutsu;Kagutsuchi Blaze;Sharingan Gaze
-luffy|Luffy|Martial|99,102,85,60,80,95|Iron Body|Gum Pistol;Gatling;Gear Second;Haki Slam
+luffy|Luffy|Martial/Spirit|99,102,85,60,80,95|Rubber Body|Gum Pistol;Gatling;Gear Second;Conqueror's Haki
 zoro|Zoro|Weapon|95,125,100,50,75,80|Bloodlust|Santoryu;Flying Slash;Asura;Armament Stance
 ichigo|Ichigo|Spirit/Weapon|85,110,75,105,75,100|Hollow Mode|Getsuga Tensho;Zangetsu;Flash Step;Bankai Release
 tanjiro|Tanjiro|Water/Fire|77,89,90,70,85,95|Style Mastery|Hinokami Blaze Slash;Water Surface;Sun Dance;Total Concentration Breathing
@@ -830,7 +831,7 @@ rows(CHARS).forEach((l,k)=>{const f=l.split('|');
   const[first,...extra]=ability.split(',');
   chars[id]={id,name,types:t.split('/'),stats:s.split(',').map(Number),ability:first,extra,moves:m.split(';')};});
 // Extra abilities a player can pick instead of the default.
-const ALT={goku:'Bloodlust,Ultra Instinct',vegeta:'Rival Fire,Pride Surge',naruto:'Nakama Bond,Nine-Tails Chakra',sasuke:'Weak Point,Mastermind',luffy:'Adrenaline Rush,Twisted Fate',zoro:'Brute Impact,Conqueror Aura',x:'Calm Flow,Poker Face',little_johnny:'Guts,Final Curse',ichigo:'Tactical Retreat,Rage Awakening',tanjiro:'Calm Flow,Poker Face',saitama:'Poker Face,Guts',sukuna:'Brute Impact,Final Curse',gojo:'Mirror Counter,Calm Flow',dio:'Mastermind,Twisted Fate',saber:'Guardian Oath,Rival Fire',genos:'Mastermind,Adrenaline Rush',shinobu:'Endless Combo,Tactical Retreat',uta:'Nakama Bond,Pride Surge',mob:'Chaos Heart,Mimic Essence',madoka:'Mirror Counter,Limitless Veil'};
+const ALT={goku:'Bloodlust,Ultra Instinct',vegeta:'Rival Fire,Pride Surge',naruto:'Nakama Bond,Nine-Tails Chakra',sasuke:'Weak Point,Mastermind',luffy:'Battle Spirit,Twisted Fate',zoro:'Brute Impact,Conqueror Aura',x:'Calm Flow,Poker Face',little_johnny:'Guts,Final Curse',ichigo:'Tactical Retreat,Rage Awakening',tanjiro:'Calm Flow,Poker Face',saitama:'Poker Face,Guts',sukuna:'Brute Impact,Final Curse',gojo:'Mirror Counter,Calm Flow',dio:'Mastermind,Twisted Fate',saber:'Guardian Oath,Rival Fire',genos:'Mastermind,Adrenaline Rush',shinobu:'Endless Combo,Tactical Retreat',uta:'Nakama Bond,Pride Surge',mob:'Chaos Heart,Mimic Essence',madoka:'Mirror Counter,Limitless Veil'};
 for(const c of Object.values(chars)){c.abilities=[c.ability,...(c.extra.length?c.extra:(ALT[c.id]||'Guardian Oath,Mastermind').split(','))];delete c.extra;}
 
 // ---- Hidden anime tags ----
@@ -916,7 +917,7 @@ for(const c of Object.values(chars))c.tags=[...new Set(ANIME[c.id]||[])];
 // [crit chance %, crit multiplier]; others have 4% and x1.5
 const CRIT={levi:[14,1.6],zoro:[10,1.6],sasuke:[10,1.5],genos:[8,1.5],saitama:[4,2],jinwoo:[10,1.7],goku:[6,1.6],vegeta:[6,1.6],killua:[9,1.5],kirito:[10,1.6],hiei:[9,1.6],gon:[7,1.6],revy:[12,1.6],baki:[6,1.6],okarun:[7,1.6]};
 for(const c of Object.values(chars))[c.crit,c.critx]=CRIT[c.id]||[4,1.5];
-const INFO={'Oni Blood':'+50% ATK below half HP','Last Resolve':'+30% damage below 25% HP','Hollow Rebirth':'Restores 1/16 max HP every turn','Hawk Vision':'+20% crit chance','Iron Body':'Takes 20% less damage',Bloodlust:'On KO: ATK +1 stage','Rising Spirit':'On KO: +1 SPE stage','Style Mastery':'STAB moves hit even harder (x1.5 becomes x1.875)','Hero Hide':'Immune to critical hits','Holy Vessel':'Immune to Burn, Poison, Bleed and Seal','Crimson Feast':'Heals 25% of damage dealt','Limitless Veil':'Half damage while above 75% HP','Conqueror Aura':'On entry: foe ATK -25% for 2 turns',Guts:'At full HP, survives a lethal hit with 1 HP','Unbroken Soul':'Immune to Fear, Confusion and Flinch','Weak Point':'Ignores 25% of the target\'s defense','Precise Form':'Moves with power 60 or less deal x1.5','Fresh Start':'Switching out cures status','Plot Armor':'+20% damage','Spirit Ward':'Immune to indirect damage','Twisted Fate':'Stat changes are reversed','Calm Flow':'SPA and SPD cannot be lowered by foes','Nakama Bond':'25% of healing is shared with the most hurt ally','Rage Awakening':'After taking a crit: ATK +1 stage','Tactical Retreat':'Below 25% HP, switches out automatically (once)','Poker Face':'Ignores the foe\'s stat boosts','Adrenaline Rush':'+30% SPE while statused','Endless Combo':'Multi-hit moves always hit the maximum times','Final Curse':'When KO\'d, the attacker loses 25% max HP','Brute Impact':'+30% damage, but moves lose secondary effects','Chaos Heart':'End of turn, with no stat change active: a random stat +1 stage','Mimic Essence':'Becomes the type of the move that hit it','Guardian Oath':'The first hit taken is halved',Mastermind:'+30% damage when moving after the foe','Rival Fire':'When foe lowers a stat: ATK +1 stage','Pride Surge':'When foe lowers a stat: SPA +1 stage','Mirror Counter':'Reflects status moves back',Deadeye:'Moves are more accurate (+10)','Flash Motion':'+25% SPE','Fatal Edge':'Stronger critical hits','Mirror Trap':'First damaging hit taken after switching in: the attacker loses 1/6 of its max HP','Ruthless Pride':'Moves with power 100 or more deal x1.25','Exorcist Eye':'Resisted attacks deal neutral damage instead','Reclaimed Body':'On KO: restores 25% of max HP'};
+const INFO={'Rubber Body':'Takes 25% less damage from physical attacks. Immune to damage from Lightning attacks','Battle Spirit':'+50% ATK while statused','Oni Blood':'+50% ATK below half HP','Last Resolve':'+30% damage below 25% HP','Hollow Rebirth':'Restores 1/16 max HP every turn','Hawk Vision':'+20% crit chance','Iron Body':'Takes 20% less damage',Bloodlust:'On KO: ATK +1 stage','Rising Spirit':'On KO: +1 SPE stage','Style Mastery':'STAB moves hit even harder (x1.5 becomes x1.875)','Hero Hide':'Immune to critical hits','Holy Vessel':'Immune to Burn, Poison, Bleed and Seal','Crimson Feast':'Heals 25% of damage dealt','Limitless Veil':'Half damage while above 75% HP','Conqueror Aura':'On entry: foe ATK -25% for 2 turns',Guts:'At full HP, survives a lethal hit with 1 HP','Unbroken Soul':'Immune to Fear, Confusion and Flinch','Weak Point':'Ignores 25% of the target\'s defense','Precise Form':'Moves with power 60 or less deal x1.5','Fresh Start':'Switching out cures status','Plot Armor':'+20% damage','Spirit Ward':'Immune to indirect damage','Twisted Fate':'Stat changes are reversed','Calm Flow':'SPA and SPD cannot be lowered by foes','Nakama Bond':'25% of healing is shared with the most hurt ally','Rage Awakening':'After taking a crit: ATK +1 stage','Tactical Retreat':'Below 25% HP, switches out automatically (once)','Poker Face':'Ignores the foe\'s stat boosts','Adrenaline Rush':'+30% SPE while statused','Endless Combo':'Multi-hit moves always hit the maximum times','Final Curse':'When KO\'d, the attacker loses 25% max HP','Brute Impact':'+30% damage, but moves lose secondary effects','Chaos Heart':'End of turn, with no stat change active: a random stat +1 stage','Mimic Essence':'Becomes the type of the move that hit it','Guardian Oath':'The first hit taken is halved',Mastermind:'+30% damage when moving after the foe','Rival Fire':'When foe lowers a stat: ATK +1 stage','Pride Surge':'When foe lowers a stat: SPA +1 stage','Mirror Counter':'Reflects status moves back',Deadeye:'Moves are more accurate (+10)','Flash Motion':'+25% SPE','Fatal Edge':'Stronger critical hits','Mirror Trap':'First damaging hit taken after switching in: the attacker loses 1/6 of its max HP','Ruthless Pride':'Moves with power 100 or more deal x1.25','Exorcist Eye':'Resisted attacks deal neutral damage instead','Reclaimed Body':'On KO: restores 25% of max HP'};
 Object.assign(INFO,{
  'Reality Snap':'Finger Snap also raises DEF to the maximum (+3) if the foe has more ATK than SPA, or SPD to the maximum if it has more SPA. Fails if they are equal',
  'Jackpot Aura':'Every chance-based side effect of this character\'s moves happens 100% of the time',
@@ -931,12 +932,12 @@ Object.assign(INFO,{
  'Monster Point':'First time HP drops below 50%: becomes Monster Chopper until the battle ends (ATK x2.5, same as +3 stages)',
  "Doctor's Orders":'Healing moves restore 75% of max HP instead of 50%',
  'Snow Reindeer':'Immune to Freeze and Frostbite',
- 'Fish-Man Instinct':'At the start of the battle gets one random trait: Ocean\'s Protection, Fish-Man Strength or Master of the Sea (kept all battle)',
+ 'Fish-Man Instinct':'At the start of the battle gets one random trait (kept all battle). Ocean\'s Protection: takes 30% less damage. Fish-Man Strength: physical attacks deal +40%. Master of the Sea: the first time HP drops below 50%, DEF is maxed (+3)',
  'Sea Karate Mastery':'Water moves deal +20% damage',
  'Loyal Heart':'+25% damage while a teammate has fainted',
- "Ocean's Protection":'Takes 20% less damage',
- 'Fish-Man Strength':'Physical attacks deal 25% more damage',
- 'Master of the Sea':'First time HP drops below 50%: DEF +1 stage'
+ "Ocean's Protection":'Takes 30% less damage',
+ 'Fish-Man Strength':'Physical attacks deal 40% more damage',
+ 'Master of the Sea':'First time HP drops below 50%: DEF is maxed (+3 stages)'
 });
 Object.assign(INFO,{
  'Attack Titan':'First time HP drops below 75%: becomes the Attack Titan until the battle ends (ATK at maximum, x2.5, same as +3 stages)',
