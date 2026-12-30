@@ -12,6 +12,16 @@ Starija imena fajlova niže u tekstu odnose se na ove foldere. **Sandstorm of Gr
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## Balance changes (latest)
+
+- **Sky Current / Great Gale Tailwind:** 5 turns (was 4).
+- **Light and Dark Domains:** 6 turns (was 5).
+- **Hollow Rebirth:** restores 1/20 max HP every turn (was 1/16).
+- **Iron Body:** 15% less damage (was 20%).
+- **Final Curse:** the attacker loses 1/5 max HP (was 1/4).
+- **Tactical Retreat:** triggers below 33% HP (was 25%).
+- **Guts:** after surviving a lethal hit with 1 HP, SPE is raised to the maximum (+3). It replaces any other stat stage.
+
 ## v36 changes (Gaara)
 
 - New character **Gaara** (Earth/Wind). Abilities: One-Tail Chakra (default), Absolute Defense, Desert Graveyard. Moves: Sand Coffin, Sand Tsunami, Sand Burial, Sandstorm of Grain.
@@ -264,12 +274,12 @@ The server re-validates every team (5 unique characters, valid abilities), sanit
 
 ## Battle field effects
 
-- **Sacred Light Domain / Festival Glow:** lasts 5 turns. Light-empowered types: Divine, Light, Spirit, Nature, Water, Wind and Cosmic.
-- **Eclipse Domain / Decay Domain:** lasts 5 turns. Dark-empowered types: Shadow, Demon, Poison, Fire, Psychic, Beast and Reality.
+- **Sacred Light Domain / Festival Glow:** lasts 6 turns. Light-empowered types: Divine, Light, Spirit, Nature, Water, Wind and Cosmic.
+- **Eclipse Domain / Decay Domain:** lasts 6 turns. Dark-empowered types: Shadow, Demon, Poison, Fire, Psychic, Beast and Reality.
 - **Multi-hit moves** are shown one hit at a time (e.g. -25, -25, -25). The engine records the target's HP after every hit and the server sends one frame per hit.
 - Each arena type list contains 7 types; no type appears in both lists. Empowered attacks deal 1.5× damage.
 - **Time Cage:** reverses Speed-based move order for 6 turns. Move priority still takes precedence.
-- **Sky Current:** doubles the user's entire team's Speed for 4 turns.
+- **Sky Current:** doubles the user's entire team's Speed for 5 turns.
 - **Death Mark:** the marked active character's counter goes 2 → 1 → 0 at the end of turns. At 0 it faints. Switching that character out clears the mark. Death Mark does not prevent switching.
 
 ## New characters

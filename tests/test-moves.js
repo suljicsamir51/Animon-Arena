@@ -140,12 +140,12 @@ for(const m of Object.values(moves)){
   }
   else if(fx==='lightfield'||fx==='darkfield'){
     const kind=fx==='lightfield'?'Light':'Dark';
-    const {a,d}=pair(m);const b=duel(a,d);useOnce(a,d,{b});t.eq(b.arena,{kind,turns:5},`${w}: opens the ${kind} Domain for 5 turns`);
+    const {a,d}=pair(m);const b=duel(a,d);useOnce(a,d,{b});t.eq(b.arena,{kind,turns:6},`${w}: opens the ${kind} Domain for 6 turns`);
     // the types named in the description are exactly the empowered ones, at x1.5
-    const listed=((fxText(m).match(/5 turns: (.+?) deal 1\.5/)||[])[1]||'').split(/, | and /).filter(Boolean);
+    const listed=((fxText(m).match(/6 turns: (.+?) deal 1\.5/)||[])[1]||'').split(/, | and /).filter(Boolean);
     t.ok(listed.length===7,`${w}: description lists 7 types`);
     for(const ty of TYPES){
-      const probe=type=>{const p=mk({name:'P',stats:OFF,moveNames:['Bored Jab']}),q=mk({name:'Q',stats:BIG,types:['Neutral']});return withMove('Bored Jab',{type,power:80,cat:'P',acc:100,fx:''},()=>{const bb=duel(p,q,{arena:{kind,turns:5}});const h=q.hp;withRandom(0,()=>E.attack(p,q,0,()=>{},bb,0));return h-q.hp;});};
+      const probe=type=>{const p=mk({name:'P',stats:OFF,moveNames:['Bored Jab']}),q=mk({name:'Q',stats:BIG,types:['Neutral']});return withMove('Bored Jab',{type,power:80,cat:'P',acc:100,fx:''},()=>{const bb=duel(p,q,{arena:{kind,turns:6}});const h=q.hp;withRandom(0,()=>E.attack(p,q,0,()=>{},bb,0));return h-q.hp;});};
       const withArena=probe(ty);const bare=withMove('Bored Jab',{type:ty,power:80,cat:'P',acc:100,fx:''},()=>{const p=mk({name:'P',stats:OFF,moveNames:['Bored Jab']}),q=mk({name:'Q',stats:BIG});const h=q.hp;withRandom(0,()=>E.attack(p,q,0,()=>{},duel(p,q),0));return h-q.hp;});
       t.eq(withArena>bare,listed.includes(ty),`${w}: ${ty} is ${listed.includes(ty)?'':'not '}empowered by the ${kind} Domain`);
       if(listed.includes(ty))t.ok(near(withArena/bare,1.5,bare),`${w}: ${ty} deals x1.5 in the ${kind} Domain`);
@@ -161,7 +161,7 @@ for(const m of Object.values(moves)){
   else if(fx==='tailwind'){
     const a=mk({name:'Att',moveNames:[m.name]}),mate=mk({name:'Mate'}),d=mk({name:'Def'});const team=[a,mate];Object.defineProperty(a,'team',{value:team});Object.defineProperty(mate,'team',{value:team});
     const b=duel(a,d);const s0=E.stat(mate,'spe');useOnce(a,d,{b});
-    t.eq(b.tailwind[0],4,`${w}: lasts 4 turns`);t.eq(E.stat(mate,'spe')/s0,2,`${w}: doubles the Speed of the whole team`);t.eq(E.stat(d,'spe')/E.stat(mk({name:'x'}),'spe'),1,`${w}: the foe is not affected`);
+    t.eq(b.tailwind[0],5,`${w}: lasts 5 turns`);t.eq(E.stat(mate,'spe')/s0,2,`${w}: doubles the Speed of the whole team`);t.eq(E.stat(d,'spe')/E.stat(mk({name:'x'}),'spe'),1,`${w}: the foe is not affected`);
   }
   else if(fx==='perish'){
     const {a,d}=pair(m);useOnce(a,d);t.eq(d.perish,3,`${w}: Death Mark starts at 3`);
@@ -288,7 +288,7 @@ for(const m of Object.values(moves)){
     else if(fx==='fakeout')need.push('Priority +1','flinch');
     else if(x=fx.match(/^first(\d+)$/))need.push(`power ${x[1]}`,`Power ${m.power}`);
     else if(fx==='trickroom')need.push('6 turns');
-    else if(fx==='tailwind')need.push('4 turns');
+    else if(fx==='tailwind')need.push('5 turns');
     else if(fx==='perish')need.push('3');
     else if(fx==='trap')need.push('4 turns');
     else if(fx==='coffin')need.push('3 turns','1/16');
@@ -298,7 +298,7 @@ for(const m of Object.values(moves)){
     else if(fx==='smoke')need.push('Evasion','Confusion');
     else if(fx==='sacbld')need.push('faints','Bleed');
     else if(fx==='talk'||fx==='snore')need.push('asleep');
-    else if(fx==='lightfield'||fx==='darkfield')need.push('5 turns','1.5');
+    else if(fx==='lightfield'||fx==='darkfield')need.push('6 turns','1.5');
     for(const n of need)t.ok(text.includes(n),`${w}: description "${text}" should mention "${n}"`);
   }
 }

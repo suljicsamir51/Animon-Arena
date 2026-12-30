@@ -22,8 +22,8 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(X[f])return X[f];
  if(f==='monster')return 'Power 120 while in Monster Point form, otherwise 80';
  if(x=f.match(/^byhp(\d+)$/))return `Power is ${x[1]}% of the target's base HP stat (min 40, max 125); its current HP does not matter`;
- if(f==='lightfield')return '5 turns: Divine, Light, Spirit, Nature, Water, Wind and Cosmic deal 1.5× damage';
- if(f==='darkfield')return '5 turns: Shadow, Demon, Poison, Fire, Psychic, Beast and Reality deal 1.5× damage';
+ if(f==='lightfield')return '6 turns: Divine, Light, Spirit, Nature, Water, Wind and Cosmic deal 1.5× damage';
+ if(f==='darkfield')return '6 turns: Shadow, Demon, Poison, Fire, Psychic, Beast and Reality deal 1.5× damage';
  if(f==='trickroom')return 'Reverses Speed order for 6 turns';
  if(f==='sacko')return 'Random power 100-125. The user loses all its HP after the hit';
  if(f==='pr1ward')return 'Priority +1. The next attack that hits the user deals 50% less damage';
@@ -32,7 +32,7 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(f==='coffin')return 'Traps the foe for 3 turns (1/16 HP damage per turn, no switching)';
  if(f==='burial')return 'Double damage against a trapped foe, then removes the trap';
  if(f==='sand')return 'Entry hazard on the foe side: each character switching in loses 1/8 max HP for 7 turns (does not stack)';
- if(f==='tailwind')return 'Doubles your entire team’s Speed for 4 turns';
+ if(f==='tailwind')return 'Doubles your entire team’s Speed for 5 turns';
  if(f==='perish')return 'Marks the target: it faints after 3 end-of-turn countdowns unless switched out';
  if(x=f.match(/^fix(\d+)$/))return `Deals about ${x[1]} fixed damage (ignores defense, scales slightly with the user's attack stat)`;
  return {talk:'Only while asleep: uses a random other move',snore:'Only usable while asleep',shield:'Blocks all attacks this turn (may fail if repeated)',trap:'Traps the foe for 4 turns (1/16 HP damage per turn)','eva+1':'Raises own Evasion by 1',smoke:'Raises own Evasion by 1 and inflicts Confusion on the foe',sacbld:'The user faints (loses all its HP) and the foe is inflicted with Bleed. Fails, and the user stays, if Bleed cannot be inflicted'}[f]||'';}
@@ -57,8 +57,8 @@ const EFFECT_CARDS=[
  {c:'#d97706',i:'status/trapped',n:'Trapped',d:'The character cannot switch out and loses 1/16 of its max HP at the end of each turn (Sand Coffin: 3 turns, other traps: 4).',t:['3-4 turns','1/16 HP per turn']},
  {c:'#475569',i:'status/death-mark',n:'Death Mark',d:'A countdown of 3 begins. It drops by 1 at the end of every turn and the character faints at 0. Switching out removes the mark.',t:['3 turns']},
  {c:'#22d3ee',i:'status/shield',n:'Shield',d:'Blocks the opponent\'s move for this turn. Using it again right after has a 67% chance to fail.',t:['1 turn','67% fail if repeated']},
- {c:'#fef08a',i:'field/light-domain',n:'Light Domain',d:'Divine, Light, Spirit, Nature, Water, Wind and Cosmic moves deal 1.5x damage. Sacred Light Domain and Festival Glow create it.',t:['5 turns','Both sides']},
- {c:'#6d28d9',i:'field/dark-domain',n:'Dark Domain',d:'Shadow, Demon, Poison, Fire, Psychic, Beast and Reality moves deal 1.5x damage. Eclipse Domain and Decay Domain create it.',t:['5 turns','Both sides']},
+ {c:'#fef08a',i:'field/light-domain',n:'Light Domain',d:'Divine, Light, Spirit, Nature, Water, Wind and Cosmic moves deal 1.5x damage. Sacred Light Domain and Festival Glow create it.',t:['6 turns','Both sides']},
+ {c:'#6d28d9',i:'field/dark-domain',n:'Dark Domain',d:'Shadow, Demon, Poison, Fire, Psychic, Beast and Reality moves deal 1.5x damage. Eclipse Domain and Decay Domain create it.',t:['6 turns','Both sides']},
  {c:'#d97706',i:'field/sandstorm',n:'Sandstorm of Grain',d:'Every character switching in on the affected side loses 1/8 max HP. It does not stack.',t:['7 turns','One side']},
  {c:'#0d9488',i:'field/time-cage',n:'Time Cage',d:'The slower character moves first. Move priority still comes before Speed. Using the move again cancels it.',t:['6 turns','Both sides']},
  {c:'#86efac',i:'field/sky-current',n:'Sky Current',d:'The SPE of the user\'s whole team is doubled.',t:['4 turns','x2 SPE']},

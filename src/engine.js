@@ -86,7 +86,7 @@ function strike(c,n,why,log){
   log(`${c.name} loses ${Math.min(c.hp,Math.max(1,Math.floor(n)))} HP (${why}).`);hurt(c,n,log);
 }
 // Retaliation abilities of the target d against the attacker a. Used by normal attacks, boss attacks and the Toll counter.
-const finalCurse=(a,d,log)=>{if(!d.hp&&has(d,'Final Curse'))strike(a,a.max/4,`${d.name}'s Final Curse`,log);};
+const finalCurse=(a,d,log)=>{if(!d.hp&&has(d,'Final Curse'))strike(a,a.max/5,`${d.name}'s Final Curse`,log);};
 function mirrorTrap(a,d,dealt,log){if(dealt>0&&has(d,'Mirror Trap')&&!d.sprung&&a.hp>0){d.sprung=true;strike(a,a.max/6,`${d.name}'s Mirror Trap`,log);}}
 
 function enter(side,i,foe,log,quiet){
@@ -181,16 +181,16 @@ function use(a,d,i,log,b,side){
   // Ice-Make: Wall: heal 10% of max HP, then DEF +2 stages
   if(fx==='wall')return heal(a,a.max*0.1,log),boost(a,'def',2,log),m;
   if(fx==='lightfield'||fx==='darkfield'){
-    b.arena={kind:fx==='lightfield'?'Light':'Dark',turns:5};
-    log(`${b.arena.kind} Domain surrounds the battlefield for 5 turns!`);return m;
+    b.arena={kind:fx==='lightfield'?'Light':'Dark',turns:6};
+    log(`${b.arena.kind} Domain surrounds the battlefield for 6 turns!`);return m;
   }
   if(fx==='trickroom'){
     b.trickRoom=b.trickRoom>0?0:6;
     log(b.trickRoom>0?(m.name==='Mind Games'?'Mind Games twists the battlefield: Time Cage reverses Speed order for 6 turns!':'Time Cage reverses Speed order for 6 turns!'):'The distorted time field fades.');return m;
   }
   if(fx==='tailwind'){
-    b.tailwind[side]=4;a.team.forEach(c=>c.tailwind=4);
-    log(`${a.name}'s team is carried by Sky Current! Speed doubled for 4 turns.`);return m;
+    b.tailwind[side]=5;a.team.forEach(c=>c.tailwind=5);
+    log(`${a.name}'s team is carried by Sky Current! Speed doubled for 5 turns.`);return m;
   }
   if(fx[0]==='+'){boost(a,fx.slice(1,-1),+fx.slice(-1),log);
     if(m.name==='Gear Second')a.gear=!!(a.mod&&a.mod.stat==='spe'&&a.mod.stage>0);
@@ -280,13 +280,15 @@ function use(a,d,i,log,b,side){
     if(d.ward&&!warp)dmg*=0.5;
     if(has(d,'Chop-Chop Immunity')&&pw>=100)dmg*=0.5;
     if(d.sub==="Ocean's Protection")dmg*=0.7;
-    if(has(d,'Iron Body'))dmg*=0.8;
+    if(has(d,'Iron Body'))dmg*=0.85;
     if(phys&&has(d,'Rubber Body'))dmg*=0.75;
     if(phys&&a.gear)dmg*=1.25;
     if(has(d,'Thrill of Battle')&&d.hp<d.max/2)dmg*=0.75;
     if(has(d,'Limitless Veil')&&d.hp>d.max*0.75)dmg*=0.5;
-    if(has(d,'Guts')&&d.hp===d.max&&dmg>=d.hp)dmg=d.hp-1;
+    let guts=false;
+    if(has(d,'Guts')&&d.hp===d.max&&dmg>=d.hp){dmg=d.hp-1;guts=true;}
     const before=d.hp;hurt(d,dmg,log);total+=before-d.hp;trace.push(d.hp);
+    if(guts&&d.hp>0){log(`${d.name}: Guts! Holds on with 1 HP.`);setStage(d,'spe',3,log);}   // surviving the lethal hit puts SPE at the maximum
   }
   d.ward=false;   // Refraction Guard softens one attack only (every hit of it)
   if(fx==='pr1ward'&&a.hp>0){a.ward=true;log(`${a.name} raises a Refraction Guard!`);}
@@ -330,7 +332,7 @@ function endTurn(c,log){
   if(c.hp<=0)return;
   if(c.status==='psn'){c.tox=Math.min(TOX_CAP,c.tox+1);strike(c,c.max*c.tox/16,NAMES.psn,log);}
   if(c.status==='bld'||c.status==='seal'||c.status==='brn')strike(c,c.max/DOT,NAMES[c.status],log);   // Burn, Bleed, Seal: 1/16 max HP at the end of every turn
-  if(c.hp>0&&has(c,'Hollow Rebirth'))heal(c,c.max/16,log);
+  if(c.hp>0&&has(c,'Hollow Rebirth'))heal(c,c.max/20,log);
   if(c.hp>0&&c.gear)strike(c,c.max/16,'Gear Second',log);
   c.flinch=false;
   if(c.intim>0)c.intim--;
@@ -339,7 +341,7 @@ function endTurn(c,log){
   c.shield=false;
   if(c.hp>0&&has(c,'Chaos Heart')&&!c.mod)setStage(c,Object.keys(IDX)[Math.floor(rnd(5))],1,log);
 }
-function exits(b,log){b.p.forEach((s,i)=>{const c=s.team[s.active];if(!has(c,'Tactical Retreat')||c.trap>0||c.exited||c.hp<=0||c.hp>=c.max/4)return;
+function exits(b,log){b.p.forEach((s,i)=>{const c=s.team[s.active];if(!has(c,'Tactical Retreat')||c.trap>0||c.exited||c.hp<=0||c.hp>=c.max*0.33)return;
   const n=s.team.map((x,j)=>j).filter(j=>j!==s.active&&s.team[j].hp>0).sort((p,q)=>s.team[q].hp-s.team[p].hp)[0];
   if(n!==undefined){c.exited=true;log(`${c.name}: Tactical Retreat!`);enter(s,n,b.p[1-i],log);}});}
 
