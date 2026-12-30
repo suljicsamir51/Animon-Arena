@@ -21,6 +21,7 @@ const TURN_MS=+process.env.TURN_MS||60000;
 const MAX_AFK=3; // consecutive missed turns (60 s each) before a player forfeits
 function validate(t){
   if(!Array.isArray(t)||t.length!==5)return 'A team must have exactly 5 characters.';
+  if(t.some(x=>typeof x!=='string'))return 'Unknown character on team.';
   if(new Set(t.map(x=>String(x).split(':')[0])).size!==5)return 'The same character cannot appear twice.';
   if(new Set(t.map(x=>chars[String(x).split(':')[0]]?.name?.toLowerCase())).size!==5)return 'The same character cannot appear twice (duplicate name).';
   const bad=t.find(id=>{if(typeof id!=='string')return true;const[k,ab]=id.split(':');return !Object.hasOwn(chars,k)||chars[k].boss||(ab!==undefined&&!chars[k].abilities.includes(ab));});
@@ -163,8 +164,8 @@ function player(sock){
 }
 const sessions=new Map();
 const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',ROOM_TTL=15*60000,MAX_ROOMS=500;
-const cleanName=n=>String(n||'').replace(/[\u0000-\u001f<>&"'`]/g,'').trim().slice(0,20)||'Player';
-const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+const cleanName=n=>(typeof n==='string'?n:'').replace(/[\u0000-\u001f<>&"'`]/g,'').trim().slice(0,20)||'Player';
+const cleanCode=c=>(typeof c==='string'?c:'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
 function newCode(){let c;do{c='';for(let i=0;i<5;i++)c+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];}while(rooms.has(c));return c;}
 
 // ---- lobby info (online count + public rooms), throttled push to everyone not in a match ----
@@ -299,6 +300,7 @@ const wss=new WebSocketServer({server,maxPayload:4096,verifyClient:(info,cb)=>{
   if(openWs.count(ip)>=openWs.max)return cb(false,429,'Too many open connections from your network');
   const r=connLim.take(ip);if(!r.ok)return cb(false,429,'Too many connections, try again in '+r.retry+' s');
   cb(true);}});
+wss.on('error',e=>{console.error('server error:',e.message);if(!server.listening)process.exit(1);});
 wss.on('connection',(sock,req)=>{
   const ip=ipOf(req);
   if(!LIM.off&&!openWs.enter(ip))return sock.terminate();   // normally verifyClient has refused it already
@@ -308,6 +310,7 @@ wss.on('connection',(sock,req)=>{
   send(ws,{t:'hello',token:ws.token,boot:BOOT}); // the big lists come from GET /api/data (cacheable), not from the socket
   pushLobby();
   sock.on('message',raw=>{
+    if(ws.sock!==sock)return;   // this connection was replaced by a newer one (see resume)
     const now=Date.now();if(now-win>10000){win=now;cnt=0;}if(++cnt>80)return sock.terminate();
     if(!LIM.off){const r=msgLim.take(ip);if(!r.ok){   // all connections of one IP together
       if(now-warned>5000){warned=now;send(ws,{t:'error',msg:`Too many requests from your network. Slow down and try again in ${r.retry} s.`});}
@@ -318,10 +321,16 @@ wss.on('connection',(sock,req)=>{
     if(m.t==='resume'){
       const old=sessions.get(m.token);
       if(!old||old===ws)return send(ws,{t:'gone',boot:BOOT});
-      sessions.delete(ws.token);clearTimeout(old.gone);if(old.sock)old.sock.terminate();old.sock=sock;ws=old;
+      if(ws===waiting||ws.code)send(ws,{t:'status',mode:'idle'});
+      leave(ws);   // whatever this new connection had already started must not be left behind without an owner
+      sessions.delete(ws.token);clearTimeout(old.gone);
+      const prev=old.sock;old.sock=sock;ws=old;
+      // 4001 tells a tab that is still alive (e.g. a duplicated tab) not to take the session back; a dead socket is cut after 2 s
+      if(prev){prev.close(4001,'Session opened elsewhere');setTimeout(()=>prev.terminate(),2000).unref();}
       send(ws,{t:'resumed',token:ws.token});
       if(ws.tour)tours.push(ws.tour);else send(ws,{t:'tour',s:null});
-      if(ws.watch){watch(ws,ws.watch);pushLobby();return;}
+      if(ws.watch){if(watch(ws,ws.watch)){pushLobby();return;}ws.watch=null;}   // the watched match may have ended meanwhile
+      if(ws===waiting){send(ws,{t:'status',mode:'searching'});pushLobby();return;}
       if(ws.code){send(ws,{t:'status',mode:'room',code:ws.code,pub:ws.pub});pushLobby();return;}
       if(ws.last&&(ws.b||ws.opp)){let raw=ws.last;
         if(ws.b&&!ws.b.over&&ws.b.deadline)try{const o=JSON.parse(raw);o.ms=Math.max(0,ws.b.deadline-Date.now());raw=JSON.stringify(o);}catch{}
@@ -381,7 +390,7 @@ wss.on('connection',(sock,req)=>{
   });
   sock.on('close',()=>{
     if(ws.sock!==sock)return;ws.sock=null;const p=ws;
-    const w=live.get(p.watch);if(w)w.watchers.delete(p);   // p.watch stays, so a reconnect goes back to the match
+    const w=live.get(p.watch)||tlive.get(p.watch);if(w)w.watchers.delete(p);   // p.watch stays, so a reconnect goes back to the match
     if(!p.b&&p===waiting)leave(p);   // an open room stays for GRACE, so a phone can switch apps to share the code
     else if(p.b)send(p.opp,{t:'info',msg:'Your opponent lost connection. They have '+(p.tour?TOUR_GRACE:GRACE)/1000+' s to return.'});
     if(p.tour)tours.push(p.tour);

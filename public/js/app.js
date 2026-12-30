@@ -18,7 +18,7 @@ const bars=c=>c.stats.map((v,i)=>`<div class="st"><b>${SL[i]}</b><span class="ba
 const powVar=m=>/^byhp/.test(m.fx||'')?'Power varies':m.fx==='monster'?'Power 80 / 120':/^first\d+$/.test(m.fx||'')?`Power ${m.power} / ${m.fx.slice(5)}`:null;
 const mvStat=m=>`${powVar(m)||(m.power?'Power '+m.power:m.fx&&m.fx.startsWith('fix')?'Fixed dmg':'Power -')} · Acc ${m.acc||'-'} · PP ${m.pp}`;
 const IMG={};
-function blank(id){const c=D.chars[id],t=c.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+function blank(id){const c=D.chars[id],t=c.name.split(' ').map(w=>w.replace(/^[^\p{L}\p{N}]+/u,'').charAt(0)).join('').slice(0,2);
   return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="76" height="104"><rect width="76" height="104" fill="${TC[c.types[0]]}"/><text x="38" y="63" font-size="30" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${ink(TC[c.types[0]])}">${t}</text></svg>`);}
 
 const FORM={big:['#fca5a5','#7f1d1d','BIG JOHNNY'],hollow:['#f8fafc','#7f1d1d','HOLLOW MODE'],ultra:['#dbeafe','#64748b','ULTRA INSTINCT'],kurama:['#fbbf24','#c2410c','KURAMA MODE'],shukaku:['#fde68a','#92400e','SHUKAKU MODE']};
@@ -28,7 +28,7 @@ function face(id,form){const i=document.createElement('img');i.dataset.id=id;if(
   i.onerror=()=>{i.onerror=null;i.src=blank(id);};i.src=imgUrl(id,form)||blank(id);return i;}
 const paint=()=>document.querySelectorAll('img[data-id]').forEach(i=>{const u=imgUrl(i.dataset.id,i.dataset.form);if(u&&i.getAttribute('src')!==u){i.onerror=()=>{i.onerror=null;i.src=blank(i.dataset.id);};i.src=u;}});
 let ac;
-function beep(f,t=.12,type='square'){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t);}catch{}}
+function beep(f,t=.12,type='square'){try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t);}catch{}}
 addEventListener('click',e=>{if(e.target.closest('button'))beep(440,.05,'sine');});
 const prev={},out=o=>!!ws&&ws.readyState===1&&(ws.send(JSON.stringify(o)),true);
 let toastT;
@@ -481,7 +481,8 @@ function initData(){   // runs once, right after the data arrived
   const an=saved[active]&&saved[active].name;
   saved=saved.slice(0,MAXSAVED).filter(t=>t&&typeof t.name==='string'&&Array.isArray(t.team)&&t.team.every(e=>typeof e==='string'&&Object.hasOwn(D.chars,tid(e)))).map(t=>({name:t.name,team:t.team.map(fixAb)})).filter(t=>!problems(t.team));
   active=an?saved.findIndex(t=>t.name===an):-1;
-  if(!saved.length&&!problems()){saved=[{name:'My Team',team:[...team]}];active=0;}   // keep existing players unblocked
+  if(lsGet('animonTeams')===null&&!problems()){   // one-time migration only, so deleted teams stay deleted
+   saved=[{name:'My Team',team:[...team]}];active=0;}   // keep existing players unblocked
   persist();
   if(active>=0&&!$('tname').value)$('tname').value=saved[active].name;
   roster();
@@ -505,11 +506,12 @@ sock.onmessage=e=>{
     setStatus({mode:'idle'});
     if(!firstHello)getJSON('/api/images').then(i=>{Object.assign(IMG,i.images);paint();}).catch(()=>{});
     firstHello=false;
+    const droppedSearch=!restarted&&lostWait==='search';
     if(restarted&&lostWait!=='idle')showNotice(`The server was restarted, so your ${lostWait==='room'?'room was closed':'search was cancelled'}. Create a room or search again.`);
     lostWait='idle';
     if(!$('battle').hidden){/* resumed inside a match: server will send the state */}
     else if(invite){$('code').value=invite;ui();say('Invite to room '+invite+(isSaved()?' - press "Join room".':' - build and save a team first, then press "Join room".'));invite=null;}
-    else say(isSaved()?'Team ready. Pick a battle mode!':'Build a team of 5 characters and save it.');
+    else say(droppedSearch?'The connection dropped, so your search was cancelled. Press "Find match" again.':isSaved()?'Team ready. Pick a battle mode!':'Build a team of 5 characters and save it.');
     ui();}
   else if(m.t==='resumed'){token=m.token;ssSet('token',token);}
   else if(m.t==='gone'){
@@ -532,8 +534,13 @@ sock.onmessage=e=>{
   else if(m.msg)say(m.msg);
   }catch(err){console.error('message handler:',err);}   // one bad message must not break the rest of the session
 };
-sock.onclose=()=>{
+sock.onclose=e=>{
   if(sock!==ws)return;
+  if(e.code===4001){   // this session continues in another tab: start a separate one here instead of taking it back
+    token=null;ssDel('token');ssDel('inMatch');TR=null;show(false);setStatus({mode:'idle'});
+    showNotice('Your game continued in another tab. This tab now has its own new session.');
+    clearTimeout(rcT);rcT=setTimeout(connect,backoff);return;
+  }
   lostWait=status.mode==='room'?'room':status.mode==='searching'?'search':'idle';
   say('Connection lost, reconnecting...');lock();setStatus({mode:'idle'});
   clearTimeout(rcT);rcT=setTimeout(connect,backoff);backoff=Math.min(8000,Math.round(backoff*1.7));   // 1s, 1.7s, 2.9s ... max 8s
@@ -659,7 +666,7 @@ function importText(raw){
     else t=clean.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
   }catch(e){say('Could not read this team file: '+e.message);return;}
   const bad=problems(t);if(bad)return say('Invalid team: '+bad);
-  team=t;save();say('Team imported successfully.');
+  team=t.map(fixAb);save();say('Team imported successfully.');
 }
 $('exp').onclick=()=>{if(team.length!==5)return say('Build a full team before exporting.');const blob=new Blob([exportText()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='animon-team.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);$('io').value=exportText();say('Team export downloaded.');};
 $('imp').onclick=()=>importText($('io').value);

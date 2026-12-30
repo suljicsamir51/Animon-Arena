@@ -25,7 +25,7 @@ function easy(b,i){
 // ---------- what the bot is allowed to know ----------
 const newMemory=()=>({seen:{},history:[],streak:0});
 // public fields only (bench, unused moves, PP and the sleep counter stay hidden)
-const PUBLIC=['hp','max','status','mod','ability','perish','intim','form','tired','voided','bored','stacks','sub','types','trap','ev','ac','prot','infUsed','sprung','guard','opening','tox','tailwind','mastered','frozen','chill','mimic'];
+const PUBLIC=['hp','max','status','mod','ability','perish','intim','form','tired','voided','bored','stacks','sub','types','trap','ev','ac','prot','infUsed','sprung','guard','opening','tox','tailwind','mastered','frozen','chill','gear','ward','exited'];
 function observe(b,i,mem){
   const f=b.p[1-i],c=f.team[f.active];
   const rec=mem.seen[c.id]||(mem.seen[c.id]={moves:[]});

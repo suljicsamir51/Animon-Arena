@@ -39,7 +39,7 @@ function create(io,{nextMs=5000,newCode}){
       table:standings(t.players,t.matches)};
   }
   const sync=ws=>{const t=ws.tour;if(t)io.send(ws,{t:'tour',s:view(t,ws)});};
-  const push=t=>{for(const p of t.players)if(p.ws.tour===t)sync(p.ws);};
+  const push=t=>{for(const p of t.players)if(p.ws.tour===t&&!p.out)sync(p.ws);};
   const record=(t,m,winner,turns,hp,forfeit)=>Object.assign(m,{done:true,winner,turns,hp,forfeit,bid:null});
   const walkover=(t,m)=>{   // a match that cannot be played any more
     const left=m.p.filter(id=>!t.players.find(p=>p.id===id).out);

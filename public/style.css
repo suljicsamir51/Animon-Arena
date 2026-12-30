@@ -651,6 +651,8 @@ body.watching #mbar,body.watching .kofi,body.watching .inst{display:none}
 button,label,summary,select{touch-action:manipulation}
 button:focus-visible,summary:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 @media(pointer:coarse){button,select,input:not([type=checkbox]){min-height:44px}}
+/* the taller touch-size Add button must not cover the type pills under the name */
+@media(max-width:900px),(pointer:coarse){.char h3{min-height:40px}}
 @media(max-width:700px){input,select{font-size:16px!important}}
 
 /* ---------- polish: compact battle screen ---------- */
